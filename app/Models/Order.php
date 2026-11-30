@@ -106,10 +106,15 @@ class Order extends Model
 
     /**
      * Mengisi total_harga dari jumlah subtotal item tanpa memicu event Model.
+     *
+     * Instance Order bisa basi, misalnya relasi $item->order yang dimuat sebelum item
+     * lain berubah. Bila total baru kebetulan sama dengan nilai lama di instance itu,
+     * Eloquent melewati UPDATE. Nilai original dikosongkan agar total selalu ditulis.
      */
     public function hitungUlangTotal(): void
     {
         $this->total_harga = (int) $this->items()->sum('subtotal');
+        $this->original['total_harga'] = null;
 
         $this->saveQuietly();
     }
