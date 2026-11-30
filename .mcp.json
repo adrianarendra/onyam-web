@@ -2,7 +2,7 @@
   "mcpServers": {
     "laravel-boost": {
       "command": "php",
-      "args": ["C:\\Users\\Adrian\\Herd\\onyam-po-web\\artisan", "boost:mcp"]
+      "args": ["artisan", "boost:mcp"]
     }
   }
 }
