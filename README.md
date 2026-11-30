@@ -1,58 +1,152 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# D.ONYAM - Web Pre-Order
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Teman Sejati di Tiap Rasa Lapar**
 
-## About Laravel
+D.ONYAM adalah brand kuliner yang berdiri sejak 2026 dan lahir di lingkungan kampus UNESA, menyediakan comfort food yang praktis untuk masyarakat dengan mobilitas tinggi (Instagram [@do.nyamnyam](https://instagram.com/do.nyamnyam), TikTok [@d.onyamnyam](https://tiktok.com/@d.onyamnyam)).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Website ini menangani jalur **Pre-Order (PO)**: pembeli memesan tanpa login, admin mencatat, mencari, dan merekap PO di panel admin. Setiap menu punya **harga jual unik** sehingga admin bisa mengenali pesanan dari nominal mutasi QRIS/transfer.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Tugas kelompok Praktikum Pemrograman Web dan Aplikasi PENS, Kelompok 5 (VibeOps - 3 D4 TRI B). Acuan teknis lengkap ada di [`SPEC.md`](SPEC.md).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Anggota dan Peran
 
-## Learning Laravel
+| Nama | NRP | Peran |
+|---|---|---|
+| Adrian Narendra Pasha | 2424600052 | Pengembang utama: fondasi repo, database, panel admin |
+| Fahmi Maulana Irsyad | 2424600041 | Koordinator mitra, halaman publik pembeli |
+| Nathanael Vai Sebastian | 2424600055 | Pencatat lapangan, data contoh, widget rekap |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Laravel 13, PHP 8.4 (Laravel Herd)
+- Filament v5 untuk panel admin (`/admin`)
+- Blade + Tailwind CSS v4 lewat Vite untuk halaman publik
+- SQLite
+- Pest untuk testing (database `:memory:`)
+- Laravel Boost (dev) untuk AI coding agent
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Instalasi Lokal (Windows + Laravel Herd)
 
-## Agentic Development
+Jalankan di PowerShell, di dalam folder Herd (contoh `C:\Users\<nama>\Herd`):
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+git clone https://github.com/adrianarendra/onyam-web.git
+cd onyam-web
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+New-Item database\database.sqlite
+php artisan migrate --seed
+php artisan storage:link
+npm install
+npm run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Di terminal lain, buat akun admin (perintah ini interaktif):
 
-## Contributing
+```powershell
+php artisan make:filament-user
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Untuk demo, pakai `admin@onyam.test` / `password`.
 
-## Code of Conduct
+Catatan:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Jangan memakai `php artisan serve`. Herd otomatis menyajikan project di alamat di bawah.
+- `php artisan migrate:fresh` menghapus **semua** tabel termasuk `users`, jadi akun admin perlu dibuat ulang.
+- Menjalankan test: `php artisan test`.
 
-## Security Vulnerabilities
+## Alamat
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Halaman | URL |
+|---|---|
+| Halaman publik pembeli | http://onyam-web.test |
+| Panel admin | http://onyam-web.test/admin |
 
-## License
+## Struktur Branch
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Branch | Pemilik | Isi |
+|---|---|---|
+| `main` | Adrian | Fondasi (hanya lewat Pull Request setelah fondasi awal) |
+| `feat/admin-panel` | Adrian | Filament Resource panel admin |
+| `feat/katalog-po` | Fahmi | Halaman publik, form PO, bukti PO |
+| `feat/rekap-dan-seeder` | Sebastian | Factory, seeder, widget rekap, dokumen |
+| `fix/fondasi-<topik>` | Adrian | Perubahan fondasi atas permintaan anggota |
+
+Sebelum mulai kerja:
+
+```powershell
+git switch main
+git pull
+git switch <branch-kamu>
+git merge main
+```
+
+Hanya ubah berkas di wilayah kerja sendiri (SPEC.md Bagian 9) dan gabungkan lewat Pull Request yang dicek minimal satu anggota lain.
+
+## Memakai AI Agent dengan Laravel Boost
+
+Laravel Boost sudah terpasang dan terkonfigurasi di repo (`boost.json`, `.mcp.json`, `.ai/guidelines/onyam.md`, `CLAUDE.md`). **Tidak perlu menjalankan `php artisan boost:install`**, cukup `composer install`. Hanya Adrian yang menjalankan `boost:update` bila guideline perlu dibuat ulang.
+
+Selalu awali percakapan dengan agent: **"Baca SPEC.md sampai habis sebelum menulis kode."** Bila ada yang bertentangan, SPEC.md yang menang.
+
+### Mendaftarkan MCP server
+
+MCP server Boost dijalankan dengan `php artisan boost:mcp` dari root project. Konfigurasi yang memakai path absolut laptop pribadi **jangan di-commit** (`.cursor/` dan `.vscode/` sudah ada di `.gitignore`). Ganti `<nama>` dengan nama user Windows kamu.
+
+**Claude Code**: `.mcp.json` di repo sudah memakai path relatif, jadi cukup buka Claude Code dari root project lalu setujui server `laravel-boost`. Cek dengan perintah `/mcp`.
+
+**Cursor**: buat `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "php",
+      "args": ["C:/Users/<nama>/Herd/onyam-web/artisan", "boost:mcp"]
+    }
+  }
+}
+```
+
+**GitHub Copilot (VS Code)**: buat `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "laravel-boost": {
+      "command": "php",
+      "args": ["C:/Users/<nama>/Herd/onyam-web/artisan", "boost:mcp"]
+    }
+  }
+}
+```
+
+**Antigravity**: buka panel agent, pilih *Manage MCP Servers* lalu *View raw config*, dan tambahkan:
+
+```json
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "php",
+      "args": ["C:/Users/<nama>/Herd/onyam-web/artisan", "boost:mcp"]
+    }
+  }
+}
+```
+
+Saat ini `boost.json` hanya membuat berkas guideline untuk Claude Code (`CLAUDE.md`). Bila memakai agent lain, minta agent membaca `SPEC.md` dan `.ai/guidelines/onyam.md` di awal percakapan.
+
+## Aset Mitra
+
+Logo, foto produk, dan company profile berasal dari folder Google Drive mitra: _(tautan Drive menyusul)_.
+
+Company profile PDF (25 MB) tidak di-commit. Status aset dan lokasi tujuannya ada di SPEC.md Bagian 8.
+
+## Halaman Publik (diisi Fahmi)
+
+_Belum diisi._
+
+## Data Contoh dan Rekap (diisi Sebastian)
+
+_Belum diisi._
