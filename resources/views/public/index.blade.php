@@ -13,8 +13,6 @@
 
 @section('content')
     @php
-        $heroMenu = $menus->first();
-        $heroImage = $heroMenu ? $heroMenu->gambar_url : asset('images/menu/chicken-katsu-sandwich.jpg');
         $defaultTanggal = old('tanggal_ambil', now()->addDay()->format('Y-m-d'));
         $minTanggal = now()->addDay()->format('Y-m-d');
         $titikAmbil = $onyam['titik_ambil'] ?? [];
@@ -42,8 +40,28 @@
                 </div>
             </div>
             <div class="lg:col-span-6">
-                <div class="border-2 border-espresso overflow-hidden bg-cocoa-soft">
-                    <img src="{{ $heroImage }}" alt="Menu Andalan {{ $onyam['nama_usaha'] }}" class="w-full h-56 sm:h-[400px] object-cover">
+                <div class="border-2 border-espresso bg-cocoa-soft p-5 sm:p-7 space-y-4">
+                    <div class="flex items-center justify-between border-b-2 border-espresso pb-3">
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-espresso">Informasi Pre-Order</h2>
+                        <span class="px-2.5 py-0.5 rounded-full border border-espresso bg-white text-[11px] font-bold text-cocoa">Resmi</span>
+                    </div>
+                    <dl class="space-y-3 text-sm">
+                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-cocoa-border pb-2.5">
+                            <dt class="font-bold text-espresso">Jadwal PO</dt>
+                            <dd class="text-zinc-700 sm:text-right">{{ implode(' & ', (array) ($onyam['hari_po'] ?? [])) }}</dd>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-cocoa-border pb-2.5">
+                            <dt class="font-bold text-espresso">Batas Antar Pagi</dt>
+                            <dd class="text-zinc-700 sm:text-right font-mono text-xs sm:text-sm">{{ $onyam['batas_jam_antar'] }} WIB</dd>
+                        </div>
+                        <div class="space-y-1">
+                            <dt class="font-bold text-espresso">Titik Ambil</dt>
+                            <dd class="text-zinc-700 leading-relaxed">{{ implode(', ', $titikAmbil) }}</dd>
+                        </div>
+                    </dl>
+                    <p class="pt-1 text-xs text-zinc-600 leading-relaxed border-t border-cocoa-border">
+                        Pembayaran QRIS, tunai, atau transfer. Setiap menu memiliki nominal harga pas untuk memudahkan verifikasi.
+                    </p>
                 </div>
             </div>
         </div>
