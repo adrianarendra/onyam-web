@@ -1,0 +1,105 @@
+@extends('public.layout')
+
+@section('title', 'Bukti PO ' . $order->kode_po . ' | ' . $onyam['nama_usaha'])
+
+@section('nav_actions')
+    <a href="{{ route('beranda') }}" class="px-4 py-1.5 rounded-full border-2 border-espresso text-xs sm:text-sm font-bold text-espresso hover:bg-cocoa-soft whitespace-nowrap">
+        Kembali ke Menu
+    </a>
+@endsection
+
+@section('content')
+    <section class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
+        <div class="border-2 border-espresso bg-white p-5 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <!-- Rincian PO -->
+            <div class="md:col-span-7 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="inline-block font-mono text-xs font-bold px-3 py-1 rounded-full bg-cocoa-soft border border-cocoa text-cocoa">
+                            Pre-Order Tercatat
+                        </span>
+                        <h1 class="font-mono text-2xl sm:text-3xl font-bold text-espresso mt-2">{{ $order->kode_po }}</h1>
+                    </div>
+                    <span class="font-mono text-xs font-bold px-3 py-1 rounded-full border-2 border-espresso bg-white text-espresso">
+                        {{ $order->status_pembayaran->getLabel() }}
+                    </span>
+                </div>
+
+                <div class="border-y-2 border-espresso py-4 space-y-2 text-sm">
+                    <div class="flex justify-between gap-4">
+                        <span class="text-zinc-600">Nama Pemesan</span>
+                        <span class="font-bold text-espresso text-right">{{ $order->nama_pemesan }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-zinc-600">WhatsApp</span>
+                        <span class="font-mono font-medium text-espresso text-right">{{ $order->no_wa_tersamar }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-zinc-600">Tanggal Ambil / Antar</span>
+                        <span class="font-medium text-espresso text-right">{{ $order->tanggal_ambil->translatedFormat('d M Y') }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-zinc-600">Lokasi</span>
+                        <span class="font-medium text-espresso text-right">{{ $order->lokasi_ambil }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-zinc-600">Metode Bayar</span>
+                        <span class="font-bold text-espresso text-right">{{ $order->metode_pembayaran->getLabel() }}</span>
+                    </div>
+                    @if($order->catatan)
+                        <div class="flex justify-between gap-4">
+                            <span class="text-zinc-600">Catatan</span>
+                            <span class="text-zinc-700 text-right">{{ $order->catatan }}</span>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-espresso">Rincian Menu Dipesan</div>
+                    <div class="space-y-1.5 text-sm text-zinc-700">
+                        @foreach($order->items as $item)
+                            <div class="flex justify-between gap-3">
+                                <span>{{ $item->qty }}x {{ $item->menu?->nama_menu ?? 'Menu' }} (Rp {{ number_format($item->harga_satuan, 0, ',', '.') }})</span>
+                                <span class="font-mono font-bold text-espresso whitespace-nowrap">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="bg-cocoa-soft border-2 border-cocoa p-4 space-y-1">
+                    <div class="text-xs font-bold text-cocoa">Total Nominal Pembayaran</div>
+                    <div class="font-mono text-3xl font-bold text-espresso">{{ $totalFormatted }}</div>
+                    <p class="text-xs text-zinc-700">Bayar tepat sesuai nominal di atas agar admin mudah mencocokkan pesanan Anda.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cocoa text-white text-sm font-bold hover:bg-cocoa-hover transition-transform active:scale-[0.98] whitespace-nowrap">
+                        <i class="ti ti-brand-whatsapp text-lg"></i>
+                        <span>Konfirmasi ke Admin</span>
+                    </a>
+                    <a href="{{ route('beranda') }}" class="px-5 py-3 rounded-full border-2 border-espresso text-sm font-bold text-espresso hover:bg-cocoa-soft whitespace-nowrap">
+                        Pesan Lagi
+                    </a>
+                </div>
+            </div>
+
+            <!-- QRIS Statis -->
+            <div class="md:col-span-5 bg-cocoa-soft border-2 border-espresso p-5 flex flex-col items-center text-center space-y-3">
+                <div class="font-display text-base font-bold text-espresso">QRIS {{ $onyam['nama_usaha'] }}</div>
+
+                @if($qrisExists)
+                    <img src="{{ asset($onyam['qris_path']) }}" alt="QRIS {{ $onyam['nama_usaha'] }}" class="w-52 h-52 object-contain bg-white border border-espresso p-2">
+                @else
+                    <div class="w-48 h-48 bg-white border-2 border-dashed border-espresso flex flex-col items-center justify-center p-4">
+                        <i class="ti ti-qrcode text-6xl text-espresso"></i>
+                        <span class="text-xs font-bold text-espresso mt-2">Ilustrasi QRIS Statis</span>
+                    </div>
+                @endif
+
+                <p class="text-xs text-zinc-700 leading-relaxed">
+                    QRIS ditampilkan sebagai alat bantu pembayaran statis, bukan gateway pembayaran otomatis. Setelah transfer atau scan, klik Konfirmasi ke Admin.
+                </p>
+            </div>
+        </div>
+    </section>
+@endsection
