@@ -730,27 +730,28 @@
             return mesh;
         }
 
-        function createDeliPaperWrap(w = 1.62, d = 1.1) {
-            const shape = createSandoShape(w, d * 0.65, 0.16);
-            const geo = new THREE.ExtrudeGeometry(shape, {
-                depth: 0.52,
-                bevelEnabled: false,
-            });
-            geo.rotateX(-Math.PI / 2);
-            geo.translate(0, 0, -0.08);
-            const mesh = new THREE.Mesh(geo, matPaperWrap);
-            mesh.receiveShadow = true;
-            return mesh;
+        function createParchmentLiner() {
+            const geo = new THREE.PlaneGeometry(2.15, 1.85, 18, 18);
+            const pos = geo.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i);
+                const y = pos.getY(i);
+                const cornerLift = Math.max(0, (Math.hypot(x, y) - 0.85) * 0.055);
+                const crinkle = Math.sin(x * 7.5 + y * 5.0) * 0.008;
+                pos.setZ(i, cornerLift + crinkle);
+            }
+            geo.computeVertexNormals();
+            const liner = new THREE.Mesh(geo, matPaperWrap);
+            liner.rotation.x = -Math.PI / 2;
+            liner.rotation.z = 0.24;
+            liner.position.y = 0.057;
+            liner.receiveShadow = true;
+            return liner;
         }
 
         function buildSandoHalf(variant = 'katsu', withBrandPick = false) {
             const half = new THREE.Group();
             const stack = new THREE.Group();
-
-            // Subtle parchment deli paper cuff wrapping rear base of each sandwich half
-            const wrap = createDeliPaperWrap();
-            wrap.position.set(0, -0.005, -0.02);
-            stack.add(wrap);
 
             // Bottom milk-bread slice
             const breadBottom = createBreadSlice(0.16);
@@ -881,6 +882,8 @@
         rimRing.position.y = 0.123;
         scene.add(rimRing);
 
+        scene.add(createParchmentLiner());
+
         // Two clean V-arranged halves on plate
         const heroGroup = new THREE.Group();
         scene.add(heroGroup);
@@ -890,12 +893,12 @@
                 heroGroup.remove(heroGroup.children[0]);
             }
             const frontHalf = buildSandoHalf(variant, true);
-            frontHalf.position.set(-0.38, 0.052, 0.38);
+            frontHalf.position.set(-0.38, 0.064, 0.38);
             frontHalf.rotation.y = 0.32;
             heroGroup.add(frontHalf);
 
             const backHalf = buildSandoHalf(variant, false);
-            backHalf.position.set(0.55, 0.052, -0.32);
+            backHalf.position.set(0.55, 0.064, -0.32);
             backHalf.rotation.y = -0.45;
             heroGroup.add(backHalf);
         }
