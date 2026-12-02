@@ -9,6 +9,11 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script>
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('js-motion');
+        }
+    </script>
 </head>
 <body class="bg-white text-espresso font-sans min-h-[100dvh] antialiased flex flex-col">
 
@@ -46,6 +51,28 @@
         </div>
     </footer>
 
+    <script>
+        (function () {
+            const revealEls = document.querySelectorAll('[data-reveal]');
+            if (!revealEls.length) return;
+
+            if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+                return;
+            }
+
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.setAttribute('data-reveal', 'visible');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
+
+            revealEls.forEach((el) => io.observe(el));
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>
