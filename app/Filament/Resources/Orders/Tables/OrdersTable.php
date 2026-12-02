@@ -5,6 +5,10 @@ namespace App\Filament\Resources\Orders\Tables;
 use App\Enums\MetodePembayaran;
 use App\Enums\StatusPembayaran;
 use App\Enums\StatusPesanan;
+use App\Filament\Resources\Orders\Actions\TandaiLunasAction;
+use App\Filament\Resources\Orders\Actions\TandaiLunasBulkAction;
+use App\Filament\Resources\Orders\Actions\UbahStatusPesananAction;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
@@ -131,10 +135,17 @@ class OrdersTable
                     }),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                TandaiLunasAction::make()
+                    ->button(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    UbahStatusPesananAction::make(),
+                ]),
             ])
-            ->toolbarActions([]);
+            ->toolbarActions([
+                TandaiLunasBulkAction::make(),
+            ]);
     }
 
     /**
