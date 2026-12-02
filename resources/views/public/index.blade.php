@@ -51,12 +51,12 @@
                             <dd class="text-zinc-700 sm:text-right">{{ implode(' & ', (array) ($onyam['hari_po'] ?? [])) }}</dd>
                         </div>
                         <div class="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-cocoa-border pb-2.5">
-                            <dt class="font-bold text-espresso">Batas Antar Pagi</dt>
+                            <dt class="font-bold text-espresso">Batas Pesan / Antar</dt>
                             <dd class="text-zinc-700 sm:text-right font-mono text-xs sm:text-sm">{{ $onyam['batas_jam_antar'] }} WIB</dd>
                         </div>
                         <div class="space-y-1">
-                            <dt class="font-bold text-espresso">Titik Ambil</dt>
-                            <dd class="text-zinc-700 leading-relaxed">{{ implode(', ', $titikAmbil) }}</dd>
+                            <dt class="font-bold text-espresso">Titik Ambil Utama</dt>
+                            <dd class="text-zinc-700 leading-relaxed">{{ implode(', ', $titikAmbil) }} (delivery menyesuaikan hari pengantaran)</dd>
                         </div>
                     </dl>
                     <p class="pt-1 text-xs text-zinc-600 leading-relaxed border-t border-cocoa-border">
@@ -185,9 +185,10 @@
                             @foreach($titikAmbil as $titik)
                                 <option value="{{ $titik }}" @selected(! $isCustomLokasi && $oldLokasi === $titik)>{{ $titik }}</option>
                             @endforeach
-                            <option value="__custom__" @selected($isCustomLokasi)>Lokasi Lainnya (Tulis Alamat Manual)</option>
+                            <option value="__custom__" @selected($isCustomLokasi)>Delivery / Lokasi Lainnya (Tulis Manual)</option>
                         </select>
-                        <input id="lokasi_ambil" name="lokasi_ambil" type="text" required maxlength="100" value="{{ $oldLokasi }}" placeholder="Tulis gedung, patokan, atau alamat pengantaran" class="{{ $isCustomLokasi ? '' : 'hidden' }} mt-2 w-full px-3.5 py-2.5 text-sm border-2 border-espresso bg-white text-espresso placeholder:text-zinc-400 focus:outline-none focus:border-cocoa">
+                        <input id="lokasi_ambil" name="lokasi_ambil" type="text" required maxlength="100" value="{{ $oldLokasi }}" placeholder="Contoh: Delivery ke Gedung FMIPA UNESA / patokan lokasi" class="{{ $isCustomLokasi ? '' : 'hidden' }} mt-2 w-full px-3.5 py-2.5 text-sm border-2 border-espresso bg-white text-espresso placeholder:text-zinc-400 focus:outline-none focus:border-cocoa">
+                        <p class="text-xs text-zinc-600">Titik ambil utama tersedia di daftar. Pengantaran (delivery) menyesuaikan ketersediaan pada hari terkait.</p>
                         @error('lokasi_ambil')
                             <p class="text-xs text-red-700 font-medium">{{ $message }}</p>
                         @enderror
@@ -223,8 +224,8 @@
                     <p class="text-zinc-500">Pilih minimal 1 menu di daftar atas untuk melihat rincian.</p>
                 </div>
                 <div class="pt-3 border-t border-zinc-200 text-xs text-zinc-600 space-y-1">
-                    <div>Jadwal PO: {{ implode(' & ', $onyam['hari_po']) }}</div>
-                    <div>Batas pengantaran pagi: {{ $onyam['batas_jam_antar'] }} WIB</div>
+                    <div>Jadwal PO: {{ implode(' & ', (array) ($onyam['hari_po'] ?? [])) }}</div>
+                    <div>Batas pesan / antar: {{ $onyam['batas_jam_antar'] }} WIB</div>
                 </div>
             </aside>
         </div>
