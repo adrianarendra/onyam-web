@@ -20,23 +20,18 @@ return [
     'deskripsi' => 'D.ONYAM adalah brand kuliner yang berdiri sejak 2026 dan lahir di lingkungan kampus. '
         .'Kami menyediakan comfort food yang praktis untuk masyarakat dengan mobilitas tinggi.',
 
-    // Format internasional tanpa tanda plus, dari 08771413351 di company profile.
-    'whatsapp_admin' => env('ONYAM_WA_ADMIN', '628771413351'),
+    // Nomor WhatsApp admin dari Effi (dikonfirmasi Fahmi). Nomor di company profile kurang satu digit.
+    'whatsapp_admin' => env('ONYAM_WA_ADMIN', '6287714013351'),
 
     'instagram' => 'https://instagram.com/do.nyamnyam',
 
     'tiktok' => 'https://tiktok.com/@d.onyamnyam',
 
-    // Placeholder, menunggu konfirmasi mitra (mitra menyebut PO dua kali seminggu).
-    'hari_po' => ['Selasa', 'Jumat'],
+    'hari_po' => ['Fleksibel'],
 
-    'batas_jam_antar' => '09:00',
+    'batas_jam_antar' => '10:00',
 
-    // Placeholder saran lokasi, menunggu konfirmasi mitra.
-    'titik_ambil' => [
-        'Gedung Matematika UNESA',
-        'Joglo Kimia UNESA',
-    ],
+    'titik_ambil' => ['Gedung Kimia UNESA'],
 
     // Gambar QRIS statis belum ada, menunggu konfirmasi mitra.
     'qris_path' => 'images/qris-onyam.png',

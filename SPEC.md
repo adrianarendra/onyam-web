@@ -1,6 +1,6 @@
 # SPEC.md - Kontrak Teknis Web Pre-Order D.ONYAM
 
-Versi 2, 30 November 2026
+Versi 2.1, 2 Desember 2026
 
 Dokumen ini adalah acuan bersama Kelompok 5 (VibeOps - 3 D4 TRI B) agar pengembangan dari laptop yang berbeda tetap sinkron dan tidak terjadi bentrok kode.
 Setiap AI atau anggota kelompok WAJIB membaca file ini sampai habis sebelum menulis atau mengubah kode. Isi SPEC.md hanya diubah lewat kesepakatan grup, dan setiap perubahan dicatat di Bagian 13.
@@ -78,12 +78,12 @@ Menyimpan header transaksi Pre-Order (PO).
 | `nama_pemesan` | string(100) | Wajib (pakai nama samaran untuk seeder/demo) |
 | `no_wa` | string(20) | Wajib (pakai nomor contoh untuk seeder/demo) |
 | `tanggal_ambil` | date | Wajib, jadwal pengantaran/pengambilan PO |
-| `lokasi_ambil` | string(100) | Wajib, contoh: `Gedung Matematika UNESA` |
+| `lokasi_ambil` | string(100) | Wajib, contoh: `Gedung Kimia UNESA` |
 | `metode_pembayaran` | string(20) | Pilihan: `qris`, `cash`, `transfer` (default: `qris`) |
 | `status_pembayaran` | string(20) | Pilihan: `belum_bayar`, `lunas` (default: `belum_bayar`) |
 | `status_pesanan` | string(20) | Pilihan: `menunggu`, `diproses`, `selesai`, `dibatalkan` (default: `menunggu`) |
 | `total_harga` | unsignedInteger | Default `0`, total dari semua `order_items.subtotal` (dihitung di server) |
-| `catatan` | text | Nullable, contoh: catatan jam ambil sebelum 09.00 |
+| `catatan` | text | Nullable, contoh: catatan jam ambil sebelum 10.00 |
 | `created_at`, `updated_at` | timestamps | Standar Laravel |
 
 Index tambahan: `total_harga`, `status_pembayaran`, `tanggal_ambil`.
@@ -133,11 +133,10 @@ Sumber: company profile D.ONYAM di Google Drive mitra.
 |---|---|---|---|---|---|
 | Chicken Katsu Sandwich | Onyam Bread | 15000 | 0 | 15000 | Roti tawar lembut, fillet dada ayam katsu renyah, selada dan sayur segar, saus rahasia khas D.Onyam |
 | Sausage Sandwich | Onyam Bread | 10000 | 0 | 10000 | Roti tawar lembut, sosis premium tebal dan juicy, selada dan sayur segar, saus rahasia khas D.Onyam |
-| Onyam Bread | Onyam Bread | 6000 | 100 | 6100 | Menunggu konfirmasi mitra |
 | Nasi Kepal Ayam Suwir | Onyam Rice | 6000 | 0 | 6000 | Nasi gurih pulen dibentuk bulat, isian ayam suwir melimpah dengan bumbu rempah |
 | Nasi Bakar Ayam Suwir | Onyam Rice | 8500 | 0 | 8500 | Nasi bakar daun jeruk yang aromatik, isian ayam suwir pedas |
 
-Onyam Bread dan Nasi Kepal Ayam Suwir sama-sama Rp 6.000, sehingga Onyam Bread diberi `kode_pembeda = 100`. Pembeli Onyam Bread membayar Rp 6.100. Fahmi wajib mengonfirmasi tambahan Rp 100 ini, isi Onyam Bread, dan fotonya ke mitra.
+Menu D.ONYAM hanya 4. `Onyam Bread` dan `Onyam Rice` adalah **nama kategori**, bukan menu (dikonfirmasi Fahmi, 2 Desember 2026). Karena harga dasar keempat menu sudah berbeda, semua `kode_pembeda` bernilai 0 dan harga jual sama dengan harga dari mitra. Bila nanti ada menu baru dengan harga dasar yang sudah dipakai, barulah `kode_pembeda` diisi kelipatan 100.
 
 ### 3.4 Aturan gambar menu
 
@@ -224,12 +223,12 @@ Dibuat oleh fondasi, dibaca halaman publik. Data usaha tidak ditulis langsung di
 | `nama_usaha` | `D.ONYAM` |
 | `tagline` | `Teman Sejati di Tiap Rasa Lapar` |
 | `deskripsi` | Profil singkat dari company profile: brand kuliner sejak 2026 yang lahir di lingkungan kampus, menyediakan comfort food praktis untuk masyarakat dengan mobilitas tinggi |
-| `whatsapp_admin` | `env('ONYAM_WA_ADMIN', '628771413351')` (dari `08771413351` di company profile) |
+| `whatsapp_admin` | `env('ONYAM_WA_ADMIN', '6287714013351')` (nomor admin dari Effi, dikonfirmasi Fahmi. Nomor `08771413351` di company profile kurang satu digit) |
 | `instagram` | `https://instagram.com/do.nyamnyam` |
 | `tiktok` | `https://tiktok.com/@d.onyamnyam` |
-| `hari_po` | Placeholder `['Selasa', 'Jumat']`, menunggu konfirmasi (mitra menyebut dua kali seminggu) |
-| `batas_jam_antar` | `09:00` |
-| `titik_ambil` | Daftar saran lokasi, placeholder `['Gedung Matematika UNESA', 'Joglo Kimia UNESA']`, menunggu konfirmasi |
+| `hari_po` | `['Fleksibel']` (dikonfirmasi mitra) |
+| `batas_jam_antar` | `10:00` (dikonfirmasi mitra) |
+| `titik_ambil` | `['Gedung Kimia UNESA']` (dikonfirmasi mitra) |
 | `qris_path` | `images/qris-onyam.png` |
 | `logo_path` | `images/logo-onyam.png` |
 
@@ -272,7 +271,7 @@ Dibuat oleh fondasi, dibaca halaman publik. Data usaha tidak ditulis langsung di
 
 ## 7. Data Contoh (Seeder & Factory)
 
-1. `MenuSeeder`: 5 menu di Bagian 3.3.
+1. `MenuSeeder`: 4 menu di Bagian 3.3, dengan 2 kategori (`Onyam Bread` dan `Onyam Rice`).
 2. `OrderSeeder` dengan `OrderFactory`: 25 sampai 30 PO samaran. `nama_pemesan` dari Faker `id_ID`, `no_wa` fiktif berawalan `0812`, `tanggal_ambil` tersebar Oktober sampai Desember 2026 dan beberapa jatuh pada hari ini, status kira-kira 60% lunas, 30% belum bayar, 10% dibatalkan. Setiap PO berisi 1 sampai 3 menu berbeda, `qty` 1 sampai 5.
 3. Minimal dua PO belum bayar dengan total kembar untuk demo pencarian nominal. Contoh: PO A berisi 2 Chicken Katsu Sandwich (30.000) dan PO B berisi 3 Sausage Sandwich (30.000). Periksa ulang lewat Tinker: `Order::belumBayar()->nominal(30000)->count()` minimal 2.
 4. Akun admin lokal untuk demo: `admin@onyam.test` / `password`.
@@ -288,7 +287,7 @@ Sumber: folder Google Drive mitra (company profile, logo, foto produk).
 |---|---|---|
 | Logo.png | Tersedia | `public/images/logo-onyam.png` (dikompres dulu, aslinya 1,1 MB) |
 | Foto Nasi Kepal Ayam Suwir | Tersedia | `public/images/menu/nasi-kepal-ayam-suwir.jpeg` |
-| Foto 4 menu lain | Belum ada di folder foto, kemungkinan bisa diambil dari halaman produk di company profile PDF | `public/images/menu/<slug>.jpg` |
+| Foto 3 menu lain | Belum ada di folder foto, kemungkinan bisa diambil dari halaman produk di company profile PDF | `public/images/menu/<slug>.jpg` |
 | QRIS statis | Belum ada, minta ke mitra | `public/images/qris-onyam.png` |
 | Company profile PDF (25 MB) | Tersedia | **Tidak di-commit**, cukup tautan Drive di README |
 
@@ -345,11 +344,10 @@ Setiap anggota hanya mengerjakan folder dan branch miliknya sendiri:
 
 ## 12. Hal yang Menunggu Konfirmasi Mitra (urusan Fahmi)
 
-1. Isi dan deskripsi menu Onyam Bread, serta persetujuan harga jual Rp 6.100 karena pembeda harga.
-2. Foto empat menu selain Nasi Kepal Ayam Suwir.
-3. Gambar QRIS statis.
-4. Hari buka PO, titik ambil atau area antar, dan batas pemesanan (usulan minimal H-1).
-5. Warna brand (bila tidak, warna diambil dari logo).
+1. Foto tiga menu selain Nasi Kepal Ayam Suwir.
+2. Gambar QRIS statis.
+3. Warna brand (bila tidak, warna diambil dari logo).
+4. Batas pemesanan PO (usulan minimal H-1 sebelum tanggal ambil).
 
 ---
 
@@ -359,3 +357,4 @@ Setiap anggota hanya mengerjakan folder dan branch miliknya sendiri:
 |---|---|---|
 | 1 | November 2026 | Versi awal dari tim: skema 3 tabel, route publik, panel admin, pembagian wilayah kerja |
 | 2 | 30 November 2026 | Data mitra dari company profile (5 menu, harga, kategori Onyam Bread dan Onyam Rice, kontak, tagline); versi Laravel 13, Filament v5, Laravel Boost; enum, config usaha, aturan gambar; aturan bisnis (nominal kembar, PO tidak dihapus, jebakan seeder); kepemilikan file fondasi, Form Request, docs; aturan AI agent; aset mitra; daftar di luar lingkup dan hal yang menunggu konfirmasi |
+| 2.1 | 2 Desember 2026 | Temuan Fahmi: menu hanya 4 (Onyam Bread dan Onyam Rice adalah kategori), nomor WhatsApp admin `6287714013351`, `hari_po` Fleksibel, `batas_jam_antar` 10:00, `titik_ambil` Gedung Kimia UNESA |

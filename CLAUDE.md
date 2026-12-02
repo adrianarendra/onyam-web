@@ -49,6 +49,7 @@ Website Pre-Order (PO) untuk UMKM F&B D.ONYAM, tugas kelompok Praktikum Pemrogra
 - Test memakai Pest dengan database `:memory:`. Ingatkan pengguna bahwa `migrate:fresh` menghapus semua tabel termasuk `users`.
 - Bila perintah artisan meminta input interaktif, berhenti dan minta pengguna menjalankannya sendiri dengan jawaban yang disarankan.
 - Commit kecil dengan format `feat:`, `fix:`, `chore:`, `docs:`, `test:`. Jangan `git push` kecuali diminta.
+- Jangan menambahkan baris Co-Authored-By, Generated with Claude Code, atau atribusi AI lain di pesan commit maupun deskripsi Pull Request.
 
 === foundation rules ===
 

@@ -34,7 +34,7 @@ function skemaDasarOrder(array $atribut = []): Order
         'nama_pemesan' => 'Pembeli Contoh',
         'no_wa' => '081200000000',
         'tanggal_ambil' => '2026-12-01',
-        'lokasi_ambil' => 'Gedung Matematika UNESA',
+        'lokasi_ambil' => 'Gedung Kimia UNESA',
         ...$atribut,
     ]);
 }
