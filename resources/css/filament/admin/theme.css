@@ -1,0 +1,184 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap');
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+|--------------------------------------------------------------------------
+| Tema panel admin D.ONYAM
+|--------------------------------------------------------------------------
+|
+| Token warna dan font disamakan dengan resources/css/app.css (halaman publik).
+| Aturan di bawah sengaja ditulis di luar @layer agar mengalahkan gaya bawaan
+| Filament yang berada di layer components, tanpa perlu !important.
+|
+*/
+
+@theme {
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --color-cocoa: #8C5230;
+    --color-cocoa-hover: #703F23;
+    --color-cocoa-soft: #FAF3EE;
+    --color-cocoa-border: #E2CBB9;
+    --color-espresso: #2B1B12;
+}
+
+:root {
+    --onyam-garis: 2px solid var(--color-espresso);
+    --onyam-sudut: 0.25rem;
+}
+
+/* Judul memakai Space Grotesk seperti halaman publik. */
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-simple-header-heading,
+.fi-modal-heading,
+.fi-wi-stats-overview-stat-label,
+.fi-wi-stats-overview-stat-value {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+}
+
+.fi-header-heading,
+.fi-simple-header-heading,
+.fi-wi-stats-overview-stat-value {
+    color: var(--color-espresso);
+}
+
+/* 1) Latar, sidebar, dan topbar. */
+.fi-body {
+    background-color: #ffffff;
+    color: var(--color-espresso);
+}
+
+.fi-sidebar {
+    background-color: var(--color-cocoa-soft);
+    border-inline-end: var(--onyam-garis);
+}
+
+.fi-sidebar-header {
+    background-color: var(--color-cocoa-soft);
+    box-shadow: none;
+    border-bottom: var(--onyam-garis);
+}
+
+.fi-sidebar-item-label {
+    color: var(--color-espresso);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible {
+    background-color: var(--color-cocoa-border);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn:hover {
+    background-color: var(--color-cocoa);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: #ffffff;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-badge {
+    background-color: #ffffff;
+    color: var(--color-espresso);
+}
+
+.fi-topbar {
+    box-shadow: none;
+    border-bottom: var(--onyam-garis);
+}
+
+/* Logo bulat dengan garis espresso, di sidebar, topbar, dan halaman login. */
+img.fi-logo {
+    aspect-ratio: 1 / 1;
+    width: auto;
+    object-fit: cover;
+    border-radius: 9999px;
+    border: var(--onyam-garis);
+    background-color: #ffffff;
+}
+
+/* 2) Section, kartu, tabel, modal, dan kartu stat: garis tegas tanpa bayangan tebal. */
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-modal-window,
+.fi-dropdown-panel {
+    border: var(--onyam-garis);
+    border-radius: var(--onyam-sudut);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-header {
+    border-color: var(--color-espresso);
+}
+
+/* 3) Tombol dan badge membulat penuh, tombol primary berwarna cocoa. */
+.fi-btn,
+.fi-badge,
+.fi-tabs-item {
+    border-radius: 9999px;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link) {
+    background-color: var(--color-cocoa);
+    color: #ffffff;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link):hover,
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link):focus-visible {
+    background-color: var(--color-cocoa-hover);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link) > .fi-icon {
+    color: #ffffff;
+}
+
+/* 4) Tabel: header cocoa-soft, baris hover cocoa-soft. */
+.fi-ta-table > thead,
+.fi-ta-header-cell {
+    background-color: var(--color-cocoa-soft);
+}
+
+.fi-ta-table > thead > tr {
+    border-bottom: var(--onyam-garis);
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell-label {
+    color: var(--color-espresso);
+}
+
+.fi-ta-row:hover,
+.fi-ta-row.fi-clickable:hover {
+    background-color: var(--color-cocoa-soft);
+}
+
+/* 5) Halaman login: latar cocoa-soft dan kartu putih bergaris. */
+.fi-simple-layout {
+    background-color: var(--color-cocoa-soft);
+}
+
+.fi-simple-main {
+    background-color: #ffffff;
+    border: var(--onyam-garis);
+    border-radius: var(--onyam-sudut);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-simple-header img.fi-logo {
+    height: 4.5rem !important;
+}
+
+/* Angka uang dan kode PO memakai JetBrains Mono lewat FontFamily::Mono. */
+.font-mono {
+    font-family: var(--font-mono);
+}
