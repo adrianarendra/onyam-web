@@ -9,9 +9,13 @@
         >
         <canvas id="onyam-3d-canvas" class="relative z-10 w-full h-full block cursor-grab active:cursor-grabbing opacity-0 transition-opacity duration-500" style="touch-action: pan-y;"></canvas>
 
-        <div class="absolute top-3 left-3 z-20 pointer-events-none inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-espresso bg-white/95 text-[11px] font-bold text-espresso">
-            <span class="w-2 h-2 rounded-full bg-cocoa"></span>
-            <span>3D Chicken Katsu Sandwich</span>
+        <div class="absolute top-3 left-3 z-20 inline-flex items-center gap-1 p-1 rounded-full border border-espresso bg-white/95">
+            <button type="button" data-sandwich-variant="katsu" class="sandwich-pill px-2.5 py-0.5 rounded-full bg-espresso text-white text-[11px] font-bold transition-colors whitespace-nowrap">
+                Chicken Katsu
+            </button>
+            <button type="button" data-sandwich-variant="sausage" class="sandwich-pill px-2.5 py-0.5 rounded-full text-espresso hover:bg-cocoa-soft text-[11px] font-bold transition-colors whitespace-nowrap">
+                Sausage
+            </button>
         </div>
         <div id="onyam-3d-hint" class="hidden absolute bottom-3 right-3 z-20 pointer-events-none inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-cocoa-border bg-white/90 text-[11px] font-medium text-zinc-700">
             <i class="ti ti-rotate-360 text-sm text-cocoa"></i>
@@ -320,6 +324,19 @@
             color: 0xd6b07c,
             roughness: 0.75,
         });
+        const matSausageCasing = new THREE.MeshStandardMaterial({
+            color: 0x912f22,
+            bumpMap: crumbBump,
+            bumpScale: 0.014,
+            roughness: 0.36,
+            metalness: 0.04,
+        });
+        const matSausageCut = new THREE.MeshStandardMaterial({
+            color: 0xd46b5c,
+            bumpMap: crumbBump,
+            bumpScale: 0.012,
+            roughness: 0.44,
+        });
 
         // Helper: right-triangle sando footprint in XZ plane (cut hypotenuse faces +Z cleanly)
         function createSandoShape(w, d, r = 0.11) {
@@ -421,7 +438,41 @@
             return mesh;
         }
 
-        function buildSandoHalf(withBrandPick = false) {
+        function createSausageFilling() {
+            const g = new THREE.Group();
+            // Three plump smoked sausages arranged horizontally across the cut edge (+Z)
+            const positions = [
+                { x: -0.36, y: 0.14, rotY: 0.12 },
+                { x: 0.0, y: 0.14, rotY: 0.0 },
+                { x: 0.36, y: 0.14, rotY: -0.12 },
+            ];
+            positions.forEach((cfg) => {
+                const seg = new THREE.Group();
+                const body = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.145, 0.145, 0.88, 22),
+                    [matSausageCasing, matSausageCut, matSausageCut]
+                );
+                body.rotation.x = Math.PI / 2;
+                body.castShadow = true;
+                body.receiveShadow = true;
+                seg.add(body);
+
+                // Subtle char grill line across top of sausage
+                const sear = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 0.015, 0.72),
+                    new THREE.MeshStandardMaterial({ color: 0x4b1811, roughness: 0.65 })
+                );
+                sear.position.y = 0.14;
+                seg.add(sear);
+
+                seg.position.set(cfg.x, cfg.y, 0.13);
+                seg.rotation.y = cfg.rotY;
+                g.add(seg);
+            });
+            return g;
+        }
+
+        function buildSandoHalf(variant = 'katsu', withBrandPick = false) {
             const half = new THREE.Group();
             const stack = new THREE.Group();
 
@@ -430,39 +481,59 @@
             breadBottom.position.y = 0.02;
             stack.add(breadBottom);
 
-            // Ruffled lettuce bed + 2 juicy tomato slices peeking at cut face (+Z)
+            // Ruffled fresh lettuce bed
             const lettuce1 = createRuffledLettuce();
             lettuce1.position.set(0, 0.21, 0.02);
             stack.add(lettuce1);
 
-            const tomato1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), matTomato);
-            tomato1.position.set(-0.3, 0.24, 0.26);
-            tomato1.castShadow = true;
-            stack.add(tomato1);
+            if (variant === 'sausage') {
+                // Fresh tomato slices + plump grilled smoked sausages
+                const tomato1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), matTomato);
+                tomato1.position.set(-0.3, 0.24, 0.26);
+                tomato1.castShadow = true;
+                stack.add(tomato1);
 
-            const tomato2 = tomato1.clone();
-            tomato2.position.set(0.3, 0.24, 0.24);
-            stack.add(tomato2);
+                const tomato2 = tomato1.clone();
+                tomato2.position.set(0.3, 0.24, 0.24);
+                stack.add(tomato2);
 
-            // Thick juicy chicken katsu patty with visible white chicken core on +Z cut face
-            const katsu = createKatsuPatty();
-            katsu.position.set(0, 0.29, 0.02);
-            stack.add(katsu);
+                const sausages = createSausageFilling();
+                sausages.position.set(0, 0.27, 0.04);
+                stack.add(sausages);
 
-            // Glossy spicy mayo & katsu glaze drizzles visible right along front cut edge (+Z)
-            const sauceMayo = createSauceRibbon(
-                [[-0.56, 0.56, 0.52], [-0.28, 0.58, 0.44], [0, 0.56, 0.54], [0.28, 0.58, 0.44], [0.56, 0.56, 0.51]],
-                0.024,
-                matMayoSauce
-            );
-            stack.add(sauceMayo);
+                const sauceMayo = createSauceRibbon(
+                    [[-0.52, 0.56, 0.52], [-0.24, 0.58, 0.45], [0.02, 0.56, 0.54], [0.28, 0.58, 0.45], [0.52, 0.56, 0.51]],
+                    0.023,
+                    matMayoSauce
+                );
+                stack.add(sauceMayo);
 
-            const sauceGlaze = createSauceRibbon(
-                [[-0.5, 0.44, 0.56], [-0.22, 0.39, 0.57], [0.05, 0.46, 0.56], [0.32, 0.39, 0.57], [0.52, 0.45, 0.55]],
-                0.018,
-                matKatsuGlaze
-            );
-            stack.add(sauceGlaze);
+                const sauceChili = createSauceRibbon(
+                    [[-0.46, 0.46, 0.56], [-0.18, 0.41, 0.57], [0.08, 0.47, 0.56], [0.34, 0.41, 0.57], [0.5, 0.46, 0.55]],
+                    0.018,
+                    matTomato
+                );
+                stack.add(sauceChili);
+            } else {
+                // Pure Chicken Katsu + lettuce + spicy mayo & katsu glaze
+                const katsu = createKatsuPatty();
+                katsu.position.set(0, 0.25, 0.02);
+                stack.add(katsu);
+
+                const sauceMayo = createSauceRibbon(
+                    [[-0.56, 0.54, 0.52], [-0.28, 0.56, 0.44], [0, 0.54, 0.54], [0.28, 0.56, 0.44], [0.56, 0.54, 0.51]],
+                    0.024,
+                    matMayoSauce
+                );
+                stack.add(sauceMayo);
+
+                const sauceGlaze = createSauceRibbon(
+                    [[-0.5, 0.41, 0.56], [-0.22, 0.36, 0.57], [0.05, 0.43, 0.56], [0.32, 0.36, 0.57], [0.52, 0.42, 0.55]],
+                    0.018,
+                    matKatsuGlaze
+                );
+                stack.add(sauceGlaze);
+            }
 
             // Upper lettuce layer & top bread slice
             const lettuce2 = createRuffledLettuce(1.5, 0.9);
@@ -535,17 +606,63 @@
 
         // Two clean V-arranged halves on plate (both showing juicy cross-sections cleanly!)
         const heroGroup = new THREE.Group();
-        const frontHalf = buildSandoHalf(true);
-        frontHalf.position.set(-0.38, 0.05, 0.38);
-        frontHalf.rotation.y = 0.32;
-        heroGroup.add(frontHalf);
-
-        const backHalf = buildSandoHalf(false);
-        backHalf.position.set(0.55, 0.05, -0.32);
-        backHalf.rotation.y = -0.45;
-        heroGroup.add(backHalf);
-
         scene.add(heroGroup);
+
+        function renderVariant(variant) {
+            while (heroGroup.children.length > 0) {
+                heroGroup.remove(heroGroup.children[0]);
+            }
+            const frontHalf = buildSandoHalf(variant, true);
+            frontHalf.position.set(-0.38, 0.05, 0.38);
+            frontHalf.rotation.y = 0.32;
+            heroGroup.add(frontHalf);
+
+            const backHalf = buildSandoHalf(variant, false);
+            backHalf.position.set(0.55, 0.05, -0.32);
+            backHalf.rotation.y = -0.45;
+            heroGroup.add(backHalf);
+        }
+
+        let activeVariant = 'katsu';
+        renderVariant(activeVariant);
+
+        const fallbackMap = {
+            katsu: @json(asset('images/menu/chicken-katsu-sandwich.jpg')),
+            sausage: @json(asset('images/menu/sausage-sandwich.jpg')),
+        };
+
+        document.querySelectorAll('.sandwich-pill').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const next = btn.dataset.sandwichVariant;
+                if (!next || next === activeVariant) return;
+                activeVariant = next;
+
+                document.querySelectorAll('.sandwich-pill').forEach((p) => {
+                    const isActive = p.dataset.sandwichVariant === activeVariant;
+                    p.className = isActive
+                        ? 'sandwich-pill px-2.5 py-0.5 rounded-full bg-espresso text-white text-[11px] font-bold transition-colors whitespace-nowrap'
+                        : 'sandwich-pill px-2.5 py-0.5 rounded-full text-espresso hover:bg-cocoa-soft text-[11px] font-bold transition-colors whitespace-nowrap';
+                });
+
+                if (fallbackImg && fallbackMap[activeVariant]) {
+                    fallbackImg.src = fallbackMap[activeVariant];
+                }
+
+                renderVariant(activeVariant);
+                if (window.gsap && !reducedMotion) {
+                    window.gsap.fromTo(
+                        heroGroup.rotation,
+                        { y: heroGroup.rotation.y - 0.55 },
+                        { y: heroGroup.rotation.y, duration: 0.55, ease: 'back.out(1.4)' }
+                    );
+                    window.gsap.fromTo(
+                        heroGroup.scale,
+                        { x: 0.92, y: 0.92, z: 0.92 },
+                        { x: 1, y: 1, z: 1, duration: 0.45, ease: 'back.out(1.8)' }
+                    );
+                }
+            });
+        });
 
         // First render + smooth crossfade from photo fallback to 3D canvas
         renderer.render(scene, camera);
