@@ -43,7 +43,7 @@
                         <div class="text-xs font-bold text-cocoa">Total Nominal Pembayaran</div>
                         <div class="font-mono text-3xl font-bold text-espresso">{{ $totalFormatted }}</div>
                         <p class="text-xs text-zinc-700 leading-relaxed max-w-md">
-                            Bayar tepat sesuai nominal di atas agar admin mudah mencocokkan pesanan Anda. QRIS ditampilkan sebagai alat bantu pembayaran statis, bukan gateway pembayaran otomatis. Setelah scan, klik Konfirmasi ke Admin.
+                            Bayar tepat sesuai nominal di atas agar admin mudah mencocokkan pesanan Anda. QRIS ini alat bantu bayar statis (status tidak otomatis lunas), silakan klik Konfirmasi ke Admin setelah transfer.
                         </p>
                     </div>
                 </div>
