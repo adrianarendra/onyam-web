@@ -9,6 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
     <script>
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('js-motion');
@@ -52,11 +54,87 @@
     </footer>
 
     <script>
-        (function () {
-            const revealEls = document.querySelectorAll('[data-reveal]');
-            if (!revealEls.length) return;
+        window.onyamPop = function (el) {
+            if (!el) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (window.gsap) {
+                window.gsap.fromTo(el, { scale: 0.86 }, { scale: 1, duration: 0.34, ease: 'back.out(2.2)', clearProps: 'transform' });
+                return;
+            }
+            el.classList.remove('is-pop');
+            void el.offsetWidth;
+            el.classList.add('is-pop');
+        };
 
-            if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.addEventListener('DOMContentLoaded', function () {
+            const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (reduced) {
+                revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+                return;
+            }
+
+            if (window.gsap && window.ScrollTrigger) {
+                const gsap = window.gsap;
+                gsap.registerPlugin(window.ScrollTrigger);
+
+                const inView = [];
+                const belowFold = [];
+                const vh = window.innerHeight || document.documentElement.clientHeight;
+
+                revealEls.forEach((el) => {
+                    el.setAttribute('data-reveal', 'gsap');
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < vh * 0.92) {
+                        inView.push(el);
+                    } else {
+                        belowFold.push(el);
+                    }
+                });
+
+                if (inView.length) {
+                    gsap.fromTo(
+                        inView,
+                        { opacity: 0, y: 18 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.55,
+                            stagger: 0.08,
+                            ease: 'power3.out',
+                            clearProps: 'transform,opacity',
+                            onComplete: () => inView.forEach((el) => el.setAttribute('data-reveal', 'visible')),
+                        }
+                    );
+                }
+
+                belowFold.forEach((el) => {
+                    const delayIdx = parseInt(el.dataset.revealDelay || '0', 10) || 0;
+                    gsap.fromTo(
+                        el,
+                        { opacity: 0, y: 20 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.5,
+                            delay: delayIdx * 0.07,
+                            ease: 'power3.out',
+                            clearProps: 'transform,opacity',
+                            scrollTrigger: {
+                                trigger: el,
+                                start: 'top 90%',
+                                once: true,
+                            },
+                            onComplete: () => el.setAttribute('data-reveal', 'visible'),
+                        }
+                    );
+                });
+
+                return;
+            }
+
+            if (!('IntersectionObserver' in window)) {
                 revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
                 return;
             }
@@ -71,7 +149,7 @@
             }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
 
             revealEls.forEach((el) => io.observe(el));
-        })();
+        });
     </script>
     @stack('scripts')
 </body>

@@ -132,9 +132,10 @@
                     await navigator.clipboard.writeText(kode);
                 }
                 copyLabel.textContent = 'Tersalin!';
-                copyBtn.classList.remove('is-pop');
-                void copyBtn.offsetWidth;
-                copyBtn.classList.add('is-pop', 'bg-cocoa-soft');
+                if (window.onyamPop) {
+                    window.onyamPop(copyBtn);
+                }
+                copyBtn.classList.add('bg-cocoa-soft');
                 setTimeout(() => {
                     copyLabel.textContent = 'Salin Kode';
                     copyBtn.classList.remove('bg-cocoa-soft');

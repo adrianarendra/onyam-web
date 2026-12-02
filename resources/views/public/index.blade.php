@@ -93,7 +93,7 @@
                     @php
                         $oldQty = (int) old('items.' . $menu->id, 0);
                     @endphp
-                    <article class="menu-row group p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 {{ $oldQty > 0 ? 'is-selected' : '' }}" data-category="{{ $menu->kategori->value }}" data-menu-id="{{ $menu->id }}" data-menu-name="{{ $menu->nama_menu }}" data-menu-price="{{ $menu->harga_jual }}">
+                    <article class="menu-row group p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 {{ $oldQty > 0 ? 'is-selected' : '' }}" data-reveal data-reveal-delay="{{ min($loop->index, 3) }}" data-category="{{ $menu->kategori->value }}" data-menu-id="{{ $menu->id }}" data-menu-name="{{ $menu->nama_menu }}" data-menu-price="{{ $menu->harga_jual }}">
                         <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
                             <div class="w-full sm:w-44 h-44 sm:h-32 overflow-hidden border border-espresso bg-cocoa-soft shrink-0">
                                 <img src="{{ $menu->gambar_url }}" alt="{{ $menu->nama_menu }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
@@ -124,7 +124,7 @@
     <!-- Checkout Form & Live Summary -->
     <section id="po-drawer" class="bg-cocoa-soft border-t-2 border-espresso py-10 sm:py-14">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-7 bg-white border-2 border-espresso p-5 sm:p-8 space-y-5">
+            <div class="lg:col-span-7 bg-white border-2 border-espresso p-5 sm:p-8 space-y-5" data-reveal>
                 <div>
                     <h2 class="font-display text-2xl font-bold text-espresso">Form Pemesanan PO</h2>
                     <p class="text-sm text-zinc-600 mt-1">Isi data pemesan dan titik pengambilan. Tanpa perlu login.</p>
@@ -275,10 +275,9 @@
         let lastTotalQty = null;
 
         function triggerPop(el) {
-            if (!el) return;
-            el.classList.remove('is-pop');
-            void el.offsetWidth;
-            el.classList.add('is-pop');
+            if (window.onyamPop) {
+                window.onyamPop(el);
+            }
         }
 
         function recalc() {
@@ -358,18 +357,35 @@
                         ? 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-espresso text-white transition-all duration-200 active:scale-[0.96] whitespace-nowrap'
                         : 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-white text-espresso hover:bg-cocoa-soft transition-all duration-200 active:scale-[0.96] whitespace-nowrap';
                 });
-                let delayIdx = 0;
+                const visibleRows = [];
                 rows.forEach((row) => {
                     const hide = selected !== 'all' && row.dataset.category !== selected;
                     row.classList.toggle('hidden', hide);
                     row.classList.remove('is-filter-enter');
                     if (!hide) {
-                        void row.offsetWidth;
-                        row.style.animationDelay = `${Math.min(delayIdx * 45, 180)}ms`;
-                        row.classList.add('is-filter-enter');
-                        delayIdx += 1;
+                        row.setAttribute('data-reveal', 'visible');
+                        visibleRows.push(row);
                     }
                 });
+
+                if (visibleRows.length && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    window.gsap.killTweensOf(visibleRows);
+                    window.gsap.fromTo(
+                        visibleRows,
+                        { opacity: 0, y: 12 },
+                        { opacity: 1, y: 0, duration: 0.34, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' }
+                    );
+                } else {
+                    visibleRows.forEach((row, idx) => {
+                        void row.offsetWidth;
+                        row.style.animationDelay = `${Math.min(idx * 45, 180)}ms`;
+                        row.classList.add('is-filter-enter');
+                    });
+                }
+
+                if (window.ScrollTrigger) {
+                    window.ScrollTrigger.refresh();
+                }
             });
         });
 

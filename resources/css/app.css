@@ -65,6 +65,10 @@
     transform: translateY(0);
 }
 
+.js-motion [data-reveal='gsap'] {
+    transition: none !important;
+}
+
 .js-motion [data-reveal-delay='1'] {
     transition-delay: 70ms;
 }
