@@ -311,31 +311,47 @@
             metalness: 0.04,
         });
         const matMayoSauce = new THREE.MeshStandardMaterial({
-            color: 0xf28d38,
+            color: 0xf6a64c,
+            roughness: 0.18,
+            metalness: 0.04,
+        });
+        const matChiliSauce = new THREE.MeshStandardMaterial({
+            color: 0xd93829,
             roughness: 0.16,
             metalness: 0.05,
-        });
-        const matKatsuGlaze = new THREE.MeshStandardMaterial({
-            color: 0x5c2912,
-            roughness: 0.14,
-            metalness: 0.08,
         });
         const matWood = new THREE.MeshStandardMaterial({
             color: 0xd6b07c,
             roughness: 0.75,
         });
-        const matSausageCasing = new THREE.MeshStandardMaterial({
-            color: 0x912f22,
-            bumpMap: crumbBump,
-            bumpScale: 0.014,
-            roughness: 0.36,
+        const beefOuterTex = makeNoiseTexture({
+            base: [96, 46, 30],
+            speckles: [
+                { color: 'rgba(54, 22, 12, 0.65)', count: 480, minR: 1.0, maxR: 3.4 },
+                { color: 'rgba(138, 72, 48, 0.45)', count: 320, minR: 0.8, maxR: 2.2 },
+            ],
+            repeat: 2,
+        });
+        const beefCutTex = makeNoiseTexture({
+            base: [132, 68, 48],
+            speckles: [
+                { color: 'rgba(84, 38, 24, 0.55)', count: 520, minR: 0.9, maxR: 2.8 },
+                { color: 'rgba(176, 102, 76, 0.45)', count: 340, minR: 0.7, maxR: 2.0 },
+            ],
+            repeat: 2,
+        });
+        const matBeefOuter = new THREE.MeshStandardMaterial({
+            map: beefOuterTex,
+            bumpMap: pankoBump,
+            bumpScale: 0.04,
+            roughness: 0.55,
             metalness: 0.04,
         });
-        const matSausageCut = new THREE.MeshStandardMaterial({
-            color: 0xd46b5c,
+        const matBeefCut = new THREE.MeshStandardMaterial({
+            map: beefCutTex,
             bumpMap: crumbBump,
-            bumpScale: 0.012,
-            roughness: 0.44,
+            bumpScale: 0.02,
+            roughness: 0.48,
         });
 
         // Helper: right-triangle sando footprint in XZ plane (cut hypotenuse faces +Z cleanly)
@@ -438,37 +454,31 @@
             return mesh;
         }
 
-        function createSausageFilling() {
+        function createBeefPatty(w = 1.44, d = 0.96, thickness = 0.22) {
             const g = new THREE.Group();
-            // Three plump smoked sausages arranged horizontally across the cut edge (+Z)
-            const positions = [
-                { x: -0.36, y: 0.14, rotY: 0.12 },
-                { x: 0.0, y: 0.14, rotY: 0.0 },
-                { x: 0.36, y: 0.14, rotY: -0.12 },
-            ];
-            positions.forEach((cfg) => {
-                const seg = new THREE.Group();
-                const body = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.145, 0.145, 0.88, 22),
-                    [matSausageCasing, matSausageCut, matSausageCut]
-                );
-                body.rotation.x = Math.PI / 2;
-                body.castShadow = true;
-                body.receiveShadow = true;
-                seg.add(body);
-
-                // Subtle char grill line across top of sausage
-                const sear = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.18, 0.015, 0.72),
-                    new THREE.MeshStandardMaterial({ color: 0x4b1811, roughness: 0.65 })
-                );
-                sear.position.y = 0.14;
-                seg.add(sear);
-
-                seg.position.set(cfg.x, cfg.y, 0.13);
-                seg.rotation.y = cfg.rotY;
-                g.add(seg);
+            const outerShape = createSandoShape(w, d, 0.14);
+            const outerGeo = new THREE.ExtrudeGeometry(outerShape, {
+                depth: thickness,
+                bevelEnabled: true,
+                bevelThickness: 0.036,
+                bevelSize: 0.034,
+                bevelSegments: 4,
             });
+            outerGeo.rotateX(-Math.PI / 2);
+            outerGeo.translate(0, 0, d * 0.5);
+
+            const patty = new THREE.Mesh(outerGeo, matBeefOuter);
+            patty.castShadow = true;
+            patty.receiveShadow = true;
+            g.add(patty);
+
+            // Exposed juicy ground beef patty cross-section along +Z cut edge
+            const cutGeo = new THREE.PlaneGeometry(w - 0.16, thickness - 0.04);
+            const cutFace = new THREE.Mesh(cutGeo, matBeefCut);
+            cutFace.position.set(0, thickness / 2, d * 0.5 + 0.036);
+            cutFace.receiveShadow = true;
+            g.add(cutFace);
+
             return g;
         }
 
@@ -487,7 +497,7 @@
             stack.add(lettuce1);
 
             if (variant === 'sausage') {
-                // Fresh tomato slices + plump grilled smoked sausages
+                // Fresh tomato slices + seared beef patty + smooth top chili-mayo layer
                 const tomato1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), matTomato);
                 tomato1.position.set(-0.3, 0.24, 0.26);
                 tomato1.castShadow = true;
@@ -497,42 +507,42 @@
                 tomato2.position.set(0.3, 0.24, 0.24);
                 stack.add(tomato2);
 
-                const sausages = createSausageFilling();
-                sausages.position.set(0, 0.27, 0.04);
-                stack.add(sausages);
+                const beefPatty = createBeefPatty();
+                beefPatty.position.set(0, 0.28, 0.02);
+                stack.add(beefPatty);
 
                 const sauceMayo = createSauceRibbon(
-                    [[-0.52, 0.56, 0.52], [-0.24, 0.58, 0.45], [0.02, 0.56, 0.54], [0.28, 0.58, 0.45], [0.52, 0.56, 0.51]],
-                    0.023,
+                    [[-0.52, 0.54, 0.51], [-0.24, 0.56, 0.45], [0.02, 0.54, 0.53], [0.28, 0.56, 0.45], [0.52, 0.54, 0.5]],
+                    0.022,
                     matMayoSauce
                 );
                 stack.add(sauceMayo);
 
                 const sauceChili = createSauceRibbon(
-                    [[-0.46, 0.46, 0.56], [-0.18, 0.41, 0.57], [0.08, 0.47, 0.56], [0.34, 0.41, 0.57], [0.5, 0.46, 0.55]],
-                    0.018,
-                    matTomato
+                    [[-0.44, 0.55, 0.48], [-0.14, 0.56, 0.53], [0.16, 0.55, 0.48], [0.42, 0.56, 0.52]],
+                    0.017,
+                    matChiliSauce
                 );
                 stack.add(sauceChili);
             } else {
-                // Pure Chicken Katsu + lettuce + spicy mayo & katsu glaze
+                // Pure Chicken Katsu + lettuce + creamy spicy mayo & chili tucked cleanly on top edge
                 const katsu = createKatsuPatty();
                 katsu.position.set(0, 0.25, 0.02);
                 stack.add(katsu);
 
                 const sauceMayo = createSauceRibbon(
-                    [[-0.56, 0.54, 0.52], [-0.28, 0.56, 0.44], [0, 0.54, 0.54], [0.28, 0.56, 0.44], [0.56, 0.54, 0.51]],
+                    [[-0.54, 0.54, 0.51], [-0.26, 0.56, 0.44], [0, 0.54, 0.53], [0.26, 0.56, 0.44], [0.54, 0.54, 0.5]],
                     0.024,
                     matMayoSauce
                 );
                 stack.add(sauceMayo);
 
-                const sauceGlaze = createSauceRibbon(
-                    [[-0.5, 0.41, 0.56], [-0.22, 0.36, 0.57], [0.05, 0.43, 0.56], [0.32, 0.36, 0.57], [0.52, 0.42, 0.55]],
-                    0.018,
-                    matKatsuGlaze
+                const sauceChili = createSauceRibbon(
+                    [[-0.46, 0.55, 0.47], [-0.16, 0.57, 0.53], [0.16, 0.55, 0.47], [0.46, 0.56, 0.52]],
+                    0.017,
+                    matChiliSauce
                 );
-                stack.add(sauceGlaze);
+                stack.add(sauceChili);
             }
 
             // Upper lettuce layer & top bread slice
