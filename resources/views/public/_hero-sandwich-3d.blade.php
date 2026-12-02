@@ -87,17 +87,16 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.86;
+        renderer.toneMappingExposure = 0.85;
 
         const scene = new THREE.Scene();
 
-        // Studio PBR environment reflections for wet sauces, ceramic glaze, and crispy sheen
         const pmrem = new THREE.PMREMGenerator(renderer);
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
         scene.environmentIntensity = 0.28;
 
         const camera = new THREE.PerspectiveCamera(31, width / height, 0.1, 40);
-        camera.position.set(2.35, 1.95, 3.85);
+        camera.position.set(2.35, 1.98, 3.8);
 
         const controls = new OrbitControls(camera, canvas);
         controls.enableDamping = true;
@@ -107,11 +106,10 @@
         controls.minPolarAngle = Math.PI * 0.2;
         controls.maxPolarAngle = Math.PI * 0.45;
         controls.autoRotate = !reducedMotion;
-        controls.autoRotateSpeed = 1.1;
-        controls.target.set(0, 0.44, 0);
+        controls.autoRotateSpeed = 1.05;
+        controls.target.set(0, 0.43, 0);
         controls.update();
 
-        // Preserve vertical page scrolling on mobile while horizontal drag rotates 3D
         canvas.style.touchAction = 'pan-y';
 
         let idleTimer = null;
@@ -127,14 +125,14 @@
             }
         });
 
-        // Three-point culinary photography lighting (balanced exposure, rich midtones)
-        const hemiLight = new THREE.HemisphereLight(0xfff5e6, 0x703f23, 0.45);
+        // Culinary photography three-point lighting
+        const hemiLight = new THREE.HemisphereLight(0xfff4e4, 0x703f23, 0.44);
         scene.add(hemiLight);
 
-        const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.38);
+        const keyLight = new THREE.DirectionalLight(0xfff0da, 1.35);
         keyLight.position.set(3.8, 6.2, 4.1);
         keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.mapSize.set(1024, 1024);
         keyLight.shadow.camera.near = 1;
         keyLight.shadow.camera.far = 16;
         const d = 2.5;
@@ -146,15 +144,14 @@
         keyLight.shadow.normalBias = 0.015;
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffd3a6, 0.7);
+        const rimLight = new THREE.DirectionalLight(0xffd2a3, 0.68);
         rimLight.position.set(-4.2, 2.8, -3.5);
         scene.add(rimLight);
 
-        const frontBounce = new THREE.DirectionalLight(0xfff1de, 0.22);
+        const frontBounce = new THREE.DirectionalLight(0xfff1de, 0.24);
         frontBounce.position.set(0.4, 0.9, 4.5);
         scene.add(frontBounce);
 
-        // Deterministic PRNG so textures remain consistent across reloads
         function mulberry32(seed) {
             return function () {
                 let t = (seed += 0x6d2b79f5);
@@ -164,9 +161,61 @@
             };
         }
 
-        // High-res 512px procedural food textures (albedo + bump)
+        // Butter-toasted diagonal grill stripes for outer bread surface (ref: Chicken-Katsu-Sando & The Chloe)
+        function makeBreadToastedTopMaps() {
+            const size = 256;
+            const c = document.createElement('canvas');
+            const b = document.createElement('canvas');
+            c.width = b.width = size;
+            c.height = b.height = size;
+            const ctx = c.getContext('2d');
+            const bctx = b.getContext('2d');
+            const rand = mulberry32(99);
+
+            ctx.fillStyle = '#EED3A4';
+            ctx.fillRect(0, 0, size, size);
+            bctx.fillStyle = '#C8C8C8';
+            bctx.fillRect(0, 0, size, size);
+
+            // Soft diagonal toasted grill bands
+            ctx.save();
+            ctx.translate(size / 2, size / 2);
+            ctx.rotate(-Math.PI / 5);
+            for (let y = -size; y < size; y += 52) {
+                const g = ctx.createLinearGradient(0, y, 0, y + 36);
+                g.addColorStop(0, 'rgba(182, 108, 42, 0)');
+                g.addColorStop(0.5, 'rgba(176, 98, 32, 0.56)');
+                g.addColorStop(1, 'rgba(182, 108, 42, 0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(-size, y, size * 2, 36);
+            }
+            ctx.restore();
+
+            // Fine toasted crumb pores
+            for (let i = 0; i < 650; i++) {
+                const x = rand() * size;
+                const y = rand() * size;
+                const r = 0.7 + rand() * 2.2;
+                ctx.fillStyle = rand() > 0.5 ? 'rgba(154, 92, 40, 0.22)' : 'rgba(255, 240, 210, 0.25)';
+                ctx.beginPath();
+                ctx.ellipse(x, y, r, r * 0.7, rand() * Math.PI, 0, Math.PI * 2);
+                ctx.fill();
+
+                bctx.fillStyle = 'rgba(55, 55, 55, 0.35)';
+                bctx.beginPath();
+                bctx.ellipse(x, y, r, r * 0.7, rand() * Math.PI, 0, Math.PI * 2);
+                bctx.fill();
+            }
+
+            const map = new THREE.CanvasTexture(c);
+            map.colorSpace = THREE.SRGBColorSpace;
+            const bump = new THREE.CanvasTexture(b);
+            return { map, bump };
+        }
+
+        // Porous shokupan cut cross-section with soft crust & inner sponge holes
         function makeBreadCrumbMaps() {
-            const size = 512;
+            const size = 256;
             const c = document.createElement('canvas');
             const b = document.createElement('canvas');
             c.width = b.width = size;
@@ -180,7 +229,6 @@
             bctx.fillStyle = '#D0D0D0';
             bctx.fillRect(0, 0, size, size);
 
-            // Subtle toasted crust gradient near top and bottom edges of cut bread slice
             const grad = ctx.createLinearGradient(0, 0, 0, size);
             grad.addColorStop(0, 'rgba(156, 86, 30, 0.72)');
             grad.addColorStop(0.16, 'rgba(218, 162, 92, 0.22)');
@@ -190,18 +238,16 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, size, size);
 
-            // Organic air-cell sponge pores
-            for (let i = 0; i < 1600; i++) {
+            for (let i = 0; i < 820; i++) {
                 const x = rand() * size;
                 const y = rand() * size;
-                const r = 0.9 + rand() * 3.2;
-                const alpha = 0.14 + rand() * 0.24;
-                ctx.fillStyle = `rgba(176, 126, 68, ${alpha})`;
+                const r = 0.7 + rand() * 2.4;
+                ctx.fillStyle = `rgba(170, 120, 64, ${0.15 + rand() * 0.25})`;
                 ctx.beginPath();
                 ctx.ellipse(x, y, r, r * (0.55 + rand() * 0.7), rand() * Math.PI, 0, Math.PI * 2);
                 ctx.fill();
 
-                bctx.fillStyle = `rgba(38, 38, 38, ${0.22 + rand() * 0.42})`;
+                bctx.fillStyle = `rgba(38, 38, 38, ${0.25 + rand() * 0.45})`;
                 bctx.beginPath();
                 bctx.ellipse(x, y, r, r * (0.55 + rand() * 0.7), rand() * Math.PI, 0, Math.PI * 2);
                 bctx.fill();
@@ -213,8 +259,9 @@
             return { map, bump };
         }
 
+        // Curved wavy chicken katsu cross-section surrounded by bubbly fried panko crust (ref: chicken-kastsu-2 & Chicken-Katsu-Sando)
         function makeKatsuCutMaps() {
-            const size = 512;
+            const size = 256;
             const c = document.createElement('canvas');
             const b = document.createElement('canvas');
             c.width = b.width = size;
@@ -223,68 +270,71 @@
             const bctx = b.getContext('2d');
             const rand = mulberry32(202);
 
-            // Tender warm chicken breast core
-            ctx.fillStyle = '#F2D7B0';
+            // Outer deep-amber crispy panko background
+            ctx.fillStyle = '#A84E10';
             ctx.fillRect(0, 0, size, size);
-            bctx.fillStyle = '#B8B8B8';
+            bctx.fillStyle = '#E0E0E0';
             bctx.fillRect(0, 0, size, size);
 
-            // Subtle fibrous muscle grain + black pepper flecks
-            for (let i = 0; i < 950; i++) {
+            // Organic wavy inner juicy chicken breast fillet silhouette
+            ctx.save();
+            ctx.beginPath();
+            const steps = 28;
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const x = 18 + t * (size - 36);
+                const yTop = 36 + Math.sin(t * Math.PI * 2.2) * 10 + (rand() - 0.5) * 6;
+                if (i === 0) ctx.moveTo(x, yTop);
+                else ctx.lineTo(x, yTop);
+            }
+            for (let i = steps; i >= 0; i--) {
+                const t = i / steps;
+                const x = 18 + t * (size - 36);
+                const yBot = size - 36 + Math.cos(t * Math.PI * 2.4) * 10 + (rand() - 0.5) * 6;
+                ctx.lineTo(x, yBot);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#F2D6B0';
+            ctx.fill();
+
+            // Fibrous muscle texture clipped inside fillet
+            ctx.clip();
+            for (let i = 0; i < 480; i++) {
                 const x = rand() * size;
                 const y = rand() * size;
-                const w = 10 + rand() * 26;
-                const h = 1.4 + rand() * 2.8;
-                ctx.fillStyle = rand() > 0.5 ? 'rgba(206, 168, 120, 0.42)' : 'rgba(248, 232, 206, 0.45)';
+                const w = 8 + rand() * 20;
+                const h = 1.0 + rand() * 2.2;
+                ctx.fillStyle = rand() > 0.48 ? 'rgba(202, 162, 114, 0.42)' : 'rgba(250, 236, 214, 0.45)';
                 ctx.fillRect(x, y, w, h);
-                bctx.fillStyle = 'rgba(150, 150, 150, 0.35)';
-                bctx.fillRect(x, y, w, h);
             }
+            for (let i = 0; i < 45; i++) {
+                ctx.fillStyle = 'rgba(72, 46, 28, 0.52)';
+                ctx.beginPath();
+                ctx.arc(24 + rand() * (size - 48), 44 + rand() * (size - 88), 0.9 + rand() * 1.1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
 
-            // Golden crispy panko rim framing all 4 edges of the cut cross-section
-            const rimThick = 58;
-            const edgeGrads = [
-                ctx.createLinearGradient(0, 0, 0, rimThick * 1.4),
-                ctx.createLinearGradient(0, size, 0, size - rimThick * 1.4),
-                ctx.createLinearGradient(0, 0, rimThick, 0),
-                ctx.createLinearGradient(size, 0, size - rimThick, 0),
-            ];
-            edgeGrads.forEach((g) => {
-                g.addColorStop(0, '#B95E14');
-                g.addColorStop(0.55, '#D88227');
-                g.addColorStop(1, 'rgba(216, 130, 39, 0)');
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, size, size);
-            });
-
-            // Crunchy panko flakes clustered around rim
-            for (let i = 0; i < 1100; i++) {
+            // Bubbly crispy panko crumbs along outer perimeter
+            for (let i = 0; i < 550; i++) {
                 const edge = Math.floor(rand() * 4);
                 let x = rand() * size;
                 let y = rand() * size;
-                if (edge === 0) y = rand() * rimThick;
-                else if (edge === 1) y = size - rand() * rimThick;
-                else if (edge === 2) x = rand() * rimThick * 0.85;
-                else x = size - rand() * rimThick * 0.85;
+                if (edge === 0) y = rand() * 38;
+                else if (edge === 1) y = size - rand() * 38;
+                else if (edge === 2) x = rand() * 26;
+                else x = size - rand() * 26;
 
-                const r = 2 + rand() * 5;
-                ctx.fillStyle = rand() > 0.4 ? 'rgba(164, 78, 14, 0.65)' : 'rgba(244, 182, 86, 0.72)';
+                const r = 1.4 + rand() * 3.8;
+                ctx.fillStyle = rand() > 0.4 ? 'rgba(130, 56, 8, 0.65)' : 'rgba(232, 154, 52, 0.72)';
                 ctx.beginPath();
                 ctx.arc(x, y, r, 0, Math.PI * 2);
                 ctx.fill();
 
-                bctx.fillStyle = 'rgba(250, 250, 250, 0.7)';
+                bctx.fillStyle = 'rgba(252, 252, 252, 0.78)';
                 bctx.beginPath();
                 bctx.arc(x, y, r, 0, Math.PI * 2);
                 bctx.fill();
-            }
-
-            // Tiny pepper seasoning dots
-            for (let i = 0; i < 70; i++) {
-                ctx.fillStyle = 'rgba(72, 46, 28, 0.55)';
-                ctx.beginPath();
-                ctx.arc(rimThick + rand() * (size - rimThick * 2), rimThick + rand() * (size - rimThick * 2), 1.2 + rand() * 1.6, 0, Math.PI * 2);
-                ctx.fill();
             }
 
             const map = new THREE.CanvasTexture(c);
@@ -294,7 +344,7 @@
         }
 
         function makePankoShellMaps() {
-            const size = 512;
+            const size = 256;
             const c = document.createElement('canvas');
             const b = document.createElement('canvas');
             c.width = b.width = size;
@@ -303,26 +353,26 @@
             const bctx = b.getContext('2d');
             const rand = mulberry32(303);
 
-            ctx.fillStyle = '#C96D1E';
+            ctx.fillStyle = '#BA5F16';
             ctx.fillRect(0, 0, size, size);
             bctx.fillStyle = '#808080';
             bctx.fillRect(0, 0, size, size);
 
-            for (let i = 0; i < 3200; i++) {
+            for (let i = 0; i < 1200; i++) {
                 const x = rand() * size;
                 const y = rand() * size;
-                const r = 1.6 + rand() * 6.5;
+                const r = 1.2 + rand() * 4.2;
                 const pick = rand();
                 ctx.fillStyle = pick < 0.35
-                    ? 'rgba(130, 56, 10, 0.55)'
+                    ? 'rgba(118, 48, 8, 0.58)'
                     : pick < 0.75
-                        ? 'rgba(235, 152, 56, 0.6)'
-                        : 'rgba(250, 198, 108, 0.52)';
+                        ? 'rgba(220, 138, 44, 0.62)'
+                        : 'rgba(242, 186, 94, 0.54)';
                 ctx.beginPath();
                 ctx.ellipse(x, y, r, r * (0.5 + rand() * 0.6), rand() * Math.PI, 0, Math.PI * 2);
                 ctx.fill();
 
-                const bVal = Math.floor(70 + rand() * 180);
+                const bVal = Math.floor(65 + rand() * 185);
                 bctx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
                 bctx.beginPath();
                 bctx.ellipse(x, y, r, r * (0.5 + rand() * 0.6), rand() * Math.PI, 0, Math.PI * 2);
@@ -341,7 +391,7 @@
         }
 
         function makeBeefMaps() {
-            const size = 512;
+            const size = 256;
             const c = document.createElement('canvas');
             const b = document.createElement('canvas');
             c.width = b.width = size;
@@ -350,22 +400,21 @@
             const bctx = b.getContext('2d');
             const rand = mulberry32(404);
 
-            ctx.fillStyle = '#5F2B1D';
+            ctx.fillStyle = '#5B281B';
             ctx.fillRect(0, 0, size, size);
             bctx.fillStyle = '#7A7A7A';
             bctx.fillRect(0, 0, size, size);
 
-            // Coarse ground-beef sear texture + savory charred crust + glossy juiciness flecks
-            for (let i = 0; i < 2400; i++) {
+            for (let i = 0; i < 1000; i++) {
                 const x = rand() * size;
                 const y = rand() * size;
-                const r = 1.5 + rand() * 5.2;
+                const r = 1.2 + rand() * 3.8;
                 const roll = rand();
                 ctx.fillStyle = roll < 0.35
-                    ? 'rgba(42, 16, 10, 0.68)'
+                    ? 'rgba(40, 15, 10, 0.68)'
                     : roll < 0.72
-                        ? 'rgba(132, 66, 46, 0.58)'
-                        : 'rgba(174, 106, 82, 0.45)';
+                        ? 'rgba(128, 62, 42, 0.58)'
+                        : 'rgba(170, 100, 76, 0.46)';
                 ctx.beginPath();
                 ctx.ellipse(x, y, r, r * (0.6 + rand() * 0.6), rand() * Math.PI, 0, Math.PI * 2);
                 ctx.fill();
@@ -377,10 +426,9 @@
                 bctx.fill();
             }
 
-            // Grill sear lines
-            ctx.fillStyle = 'rgba(34, 12, 8, 0.32)';
-            for (let y = 40; y < size; y += 92) {
-                ctx.fillRect(0, y, size, 18);
+            ctx.fillStyle = 'rgba(32, 10, 6, 0.34)';
+            for (let y = 24; y < size; y += 50) {
+                ctx.fillRect(0, y, size, 10);
             }
 
             const map = new THREE.CanvasTexture(c);
@@ -403,8 +451,7 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, size, size);
 
-            // Organic leaf veins
-            ctx.strokeStyle = 'rgba(218, 245, 166, 0.34)';
+            ctx.strokeStyle = 'rgba(218, 245, 166, 0.36)';
             ctx.lineWidth = 2;
             for (let i = 0; i < 16; i++) {
                 ctx.beginPath();
@@ -456,17 +503,24 @@
             return tex;
         }
 
+        const breadTopMaps = makeBreadToastedTopMaps();
         const breadMaps = makeBreadCrumbMaps();
         const katsuCutMaps = makeKatsuCutMaps();
         const pankoMaps = makePankoShellMaps();
         const beefMaps = makeBeefMaps();
         const lettuceTex = makeLettuceTexture();
 
-        // Physical PBR materials
+        const matBreadTop = new THREE.MeshStandardMaterial({
+            map: breadTopMaps.map,
+            bumpMap: breadTopMaps.bump,
+            bumpScale: 0.025,
+            roughness: 0.84,
+            metalness: 0.0,
+        });
         const matCrumb = new THREE.MeshStandardMaterial({
             map: breadMaps.map,
             bumpMap: breadMaps.bump,
-            bumpScale: 0.022,
+            bumpScale: 0.024,
             roughness: 0.9,
             metalness: 0.0,
         });
@@ -481,16 +535,16 @@
             map: pankoMaps.map,
             bumpMap: pankoMaps.bump,
             bumpScale: 0.08,
-            roughness: 0.62,
+            roughness: 0.64,
             metalness: 0.04,
         });
         const matChickenCut = new THREE.MeshPhysicalMaterial({
             map: katsuCutMaps.map,
             bumpMap: katsuCutMaps.bump,
-            bumpScale: 0.032,
+            bumpScale: 0.035,
             roughness: 0.52,
-            clearcoat: 0.12,
-            clearcoatRoughness: 0.65,
+            clearcoat: 0.14,
+            clearcoatRoughness: 0.62,
         });
         const matBeefOuter = new THREE.MeshPhysicalMaterial({
             map: beefMaps.map,
@@ -513,23 +567,28 @@
             clearcoatRoughness: 0.4,
             side: THREE.DoubleSide,
         });
+        const matSlaw = new THREE.MeshStandardMaterial({
+            color: 0xb7df7c,
+            roughness: 0.45,
+            side: THREE.DoubleSide,
+        });
         const matTomato = new THREE.MeshPhysicalMaterial({
             color: 0xd93829,
             roughness: 0.16,
             clearcoat: 0.8,
             clearcoatRoughness: 0.18,
         });
-        const matMayoSauce = new THREE.MeshPhysicalMaterial({
-            color: 0xf7b25c,
-            roughness: 0.14,
-            clearcoat: 0.9,
-            clearcoatRoughness: 0.14,
+        const matMayoSpread = new THREE.MeshPhysicalMaterial({
+            color: 0xf4ae59,
+            roughness: 0.16,
+            clearcoat: 0.85,
+            clearcoatRoughness: 0.18,
         });
-        const matChiliSauce = new THREE.MeshPhysicalMaterial({
-            color: 0xd62e1f,
-            roughness: 0.12,
-            clearcoat: 0.95,
-            clearcoatRoughness: 0.1,
+        const matChiliSpread = new THREE.MeshPhysicalMaterial({
+            color: 0xd43020,
+            roughness: 0.14,
+            clearcoat: 0.92,
+            clearcoatRoughness: 0.12,
         });
         const matPaperWrap = new THREE.MeshStandardMaterial({
             color: 0xe6d2ba,
@@ -543,7 +602,6 @@
             roughness: 0.72,
         });
 
-        // Subtle vertex organic displacement helper so patties & bread don't look geometrically rigid
         function organicDisplace(geo, amp = 0.018, freq = 9.0) {
             const pos = geo.attributes.position;
             for (let i = 0; i < pos.count; i++) {
@@ -572,7 +630,7 @@
             return s;
         }
 
-        function createBreadSlice(thickness = 0.16, w = 1.56, d = 1.05) {
+        function createBreadSlice(thickness = 0.16, w = 1.56, d = 1.05, isTop = false) {
             const g = new THREE.Group();
             const shape = createSandoShape(w, d, 0.14);
             const geo = new THREE.ExtrudeGeometry(shape, {
@@ -586,7 +644,7 @@
             geo.rotateX(-Math.PI / 2);
             geo.translate(0, 0, d * 0.5);
 
-            const mesh = new THREE.Mesh(geo, [matCrumb, matCrust]);
+            const mesh = new THREE.Mesh(geo, [isTop ? matBreadTop : matCrumb, matCrust]);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
             g.add(mesh);
@@ -620,24 +678,24 @@
             patty.receiveShadow = true;
             g.add(patty);
 
-            // Exposed textured katsu cross-section (crispy panko rim + juicy chicken fibres)
-            const cutGeo = new THREE.PlaneGeometry(w - 0.1, thickness + 0.03, 18, 6);
+            // Exposed curved organic chicken breast cross-section framed by crispy panko
+            const cutGeo = new THREE.PlaneGeometry(w - 0.08, thickness + 0.03, 18, 6);
             organicDisplace(cutGeo, 0.008, 13.0);
             const cutFace = new THREE.Mesh(cutGeo, matChickenCut);
             cutFace.position.set(0, thickness / 2, d * 0.5 + 0.041);
             cutFace.receiveShadow = true;
             g.add(cutFace);
 
-            // Instanced crispy panko crumbs scattered around outer fried edges
-            const crumbGeo = new THREE.DodecahedronGeometry(0.024, 0);
-            const crumbs = new THREE.InstancedMesh(crumbGeo, matPanko, 72);
+            // 84 crispy 3D panko crumbs clustered along fried outer edges
+            const crumbGeo = new THREE.DodecahedronGeometry(0.023, 0);
+            const crumbs = new THREE.InstancedMesh(crumbGeo, matPanko, 84);
             const dummy = new THREE.Object3D();
             const rand = mulberry32(888);
-            for (let i = 0; i < 72; i++) {
+            for (let i = 0; i < 84; i++) {
                 const side = rand();
                 const t = rand();
-                let x = (t - 0.5) * (w - 0.12);
-                let z = d * 0.5 + 0.02;
+                let x = (t - 0.5) * (w - 0.1);
+                let z = d * 0.5 + 0.022;
                 if (side < 0.5) {
                     x = (t < 0.5 ? -1 : 1) * (0.08 + rand() * (w * 0.42));
                     z = d * 0.5 - Math.abs(x) * 0.95 + (rand() - 0.5) * 0.05;
@@ -645,8 +703,8 @@
                 const y = rand() < 0.5 ? 0.01 : thickness - 0.01;
                 dummy.position.set(x, y + (rand() - 0.5) * 0.03, z);
                 dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3);
-                const s = 0.65 + rand() * 0.9;
-                dummy.scale.set(s, s * 0.7, s);
+                const s = 0.6 + rand() * 0.9;
+                dummy.scale.set(s, s * 0.72, s);
                 dummy.updateMatrix();
                 crumbs.setMatrixAt(i, dummy.matrix);
             }
@@ -669,14 +727,14 @@
             });
             outerGeo.rotateX(-Math.PI / 2);
             outerGeo.translate(0, 0, d * 0.5);
-            organicDisplace(outerGeo, 0.024, 9.5);
+            organicDisplace(outerGeo, 0.025, 9.5);
 
             const patty = new THREE.Mesh(outerGeo, matBeefOuter);
             patty.castShadow = true;
             patty.receiveShadow = true;
             g.add(patty);
 
-            // Melted cheddar cheese drape gently overhanging the front cut edge
+            // Melted cheddar cheese drape gently overhanging front cut seam
             const cheeseShape = createSandoShape(w - 0.06, d * 0.76, 0.12);
             const cheeseGeo = new THREE.ExtrudeGeometry(cheeseShape, {
                 depth: 0.022,
@@ -691,8 +749,7 @@
             cheeseMesh.castShadow = true;
             g.add(cheeseMesh);
 
-            // Soft curved melted cheese corner lip over the front cut edge
-            const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.014, w - 0.24, 14), matCheese);
+            const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.014, w - 0.22, 14), matCheese);
             lip.rotation.z = Math.PI / 2;
             lip.position.set(0, thickness + 0.01, d * 0.5 + 0.034);
             lip.castShadow = true;
@@ -703,7 +760,7 @@
 
         function createRuffledLettuce(w = 1.58, d = 0.98) {
             const g = new THREE.Group();
-            const geo = new THREE.PlaneGeometry(w, d, 30, 18);
+            const geo = new THREE.PlaneGeometry(w, d, 28, 16);
             const pos = geo.attributes.position;
             for (let i = 0; i < pos.count; i++) {
                 const x = pos.getX(i);
@@ -722,12 +779,41 @@
             return g;
         }
 
-        function createSauceRibbon(points, radius, material) {
-            const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
-            const geo = new THREE.TubeGeometry(curve, 44, radius, 10, false);
-            const mesh = new THREE.Mesh(geo, material);
-            mesh.castShadow = true;
-            return mesh;
+        // Shredded crisp cabbage slaw ribbons packed cleanly along the cut seam (ref: 627de8401b462 & chicken-kastsu-2)
+        function createShreddedSlaw(w = 1.38, d = 0.96, seed = 707) {
+            const shredGeo = new THREE.BoxGeometry(0.16, 0.016, 0.032);
+            const slaw = new THREE.InstancedMesh(shredGeo, matSlaw, 68);
+            const dummy = new THREE.Object3D();
+            const rand = mulberry32(seed);
+            for (let i = 0; i < 68; i++) {
+                const x = (rand() - 0.5) * w * 0.86;
+                const y = (rand() - 0.5) * 0.04;
+                const z = d * 0.5 + 0.015 - rand() * 0.14;
+                dummy.position.set(x, y, z);
+                dummy.rotation.set((rand() - 0.5) * 0.7, (rand() - 0.5) * Math.PI, (rand() - 0.5) * 0.5);
+                const s = 0.7 + rand() * 0.7;
+                dummy.scale.set(s, 1, 0.8 + rand() * 0.5);
+                dummy.updateMatrix();
+                slaw.setMatrixAt(i, dummy.matrix);
+            }
+            slaw.castShadow = true;
+            return slaw;
+        }
+
+        // Smooth creamy sauce layer hugging the inner seam + subtle glossy drip beads
+        function createSauceSeam(w = 1.36, d = 0.96) {
+            const g = new THREE.Group();
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, w - 0.18, 12), matMayoSpread);
+            bar.rotation.z = Math.PI / 2;
+            bar.position.set(0, 0, d * 0.5 + 0.022);
+            g.add(bar);
+
+            const chili = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, w - 0.34, 10), matChiliSpread);
+            chili.rotation.z = Math.PI / 2;
+            chili.position.set(0, 0.008, d * 0.5 + 0.029);
+            g.add(chili);
+
+            return g;
         }
 
         function createParchmentLiner() {
@@ -749,22 +835,21 @@
             return liner;
         }
 
-        function buildSandoHalf(variant = 'katsu', withBrandPick = false) {
+        function buildSandoHalf(variant = 'katsu', withBrandPick = false, halfIdx = 0) {
             const half = new THREE.Group();
             const stack = new THREE.Group();
 
             // Bottom milk-bread slice
-            const breadBottom = createBreadSlice(0.16);
+            const breadBottom = createBreadSlice(0.16, 1.56, 1.05, false);
             breadBottom.position.y = 0.02;
             stack.add(breadBottom);
 
-            // Ruffled fresh lettuce bed
+            // Ruffled fresh lettuce bed + shredded cabbage slaw
             const lettuce1 = createRuffledLettuce();
             lettuce1.position.set(0, 0.21, 0.02);
             stack.add(lettuce1);
 
             if (variant === 'sausage') {
-                // Fresh tomato slices + seared beef patty with melted cheddar + glossy sauce
                 const tomato1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.048, 28), matTomato);
                 tomato1.position.set(-0.31, 0.24, 0.27);
                 tomato1.castShadow = true;
@@ -778,47 +863,30 @@
                 beefPatty.position.set(0, 0.28, 0.02);
                 stack.add(beefPatty);
 
-                const sauceMayo = createSauceRibbon(
-                    [[-0.5, 0.55, 0.51], [-0.24, 0.57, 0.45], [0.02, 0.55, 0.53], [0.28, 0.57, 0.45], [0.5, 0.55, 0.5]],
-                    0.022,
-                    matMayoSauce
-                );
-                stack.add(sauceMayo);
-
-                const sauceChili = createSauceRibbon(
-                    [[-0.42, 0.56, 0.48], [-0.14, 0.57, 0.52], [0.16, 0.56, 0.48], [0.42, 0.57, 0.51]],
-                    0.017,
-                    matChiliSauce
-                );
-                stack.add(sauceChili);
+                const sauceSeam = createSauceSeam(1.36, 0.96);
+                sauceSeam.position.set(0, 0.55, 0.02);
+                stack.add(sauceSeam);
             } else {
-                // Crispy Chicken Katsu + lettuce + creamy mayo & chili sauce tucked on top edge
                 const katsu = createKatsuPatty();
                 katsu.position.set(0, 0.25, 0.02);
                 stack.add(katsu);
 
-                const sauceMayo = createSauceRibbon(
-                    [[-0.54, 0.54, 0.51], [-0.26, 0.56, 0.44], [0, 0.54, 0.53], [0.26, 0.56, 0.44], [0.54, 0.54, 0.5]],
-                    0.024,
-                    matMayoSauce
-                );
-                stack.add(sauceMayo);
+                const slaw = createShreddedSlaw(1.38, 0.96, 707 + halfIdx * 31);
+                slaw.position.set(0, 0.54, 0.02);
+                stack.add(slaw);
 
-                const sauceChili = createSauceRibbon(
-                    [[-0.46, 0.55, 0.47], [-0.16, 0.57, 0.52], [0.16, 0.55, 0.47], [0.46, 0.56, 0.51]],
-                    0.017,
-                    matChiliSauce
-                );
-                stack.add(sauceChili);
+                const sauceSeam = createSauceSeam(1.38, 0.96);
+                sauceSeam.position.set(0, 0.57, 0.02);
+                stack.add(sauceSeam);
             }
 
-            // Upper lettuce layer & top bread slice
+            // Upper lettuce layer & butter-toasted top bread slice
             const lettuce2 = createRuffledLettuce(1.52, 0.92);
             lettuce2.rotation.y = 0.08;
             lettuce2.position.set(0.02, 0.59, 0.03);
             stack.add(lettuce2);
 
-            const breadTop = createBreadSlice(0.16);
+            const breadTop = createBreadSlice(0.16, 1.56, 1.05, true);
             breadTop.position.y = 0.63;
             stack.add(breadTop);
 
@@ -892,12 +960,12 @@
             while (heroGroup.children.length > 0) {
                 heroGroup.remove(heroGroup.children[0]);
             }
-            const frontHalf = buildSandoHalf(variant, true);
+            const frontHalf = buildSandoHalf(variant, true, 0);
             frontHalf.position.set(-0.38, 0.064, 0.38);
             frontHalf.rotation.y = 0.32;
             heroGroup.add(frontHalf);
 
-            const backHalf = buildSandoHalf(variant, false);
+            const backHalf = buildSandoHalf(variant, false, 1);
             backHalf.position.set(0.55, 0.064, -0.32);
             backHalf.rotation.y = -0.45;
             heroGroup.add(backHalf);
@@ -944,13 +1012,11 @@
             });
         });
 
-        // First render + smooth crossfade from photo fallback to 3D canvas
         renderer.render(scene, camera);
         canvas.style.opacity = '1';
         if (fallbackImg) fallbackImg.style.opacity = '0';
         if (hintBadge) hintBadge.classList.remove('hidden');
 
-        // Battery-friendly visibility pause via IntersectionObserver
         let isStageVisible = true;
         if ('IntersectionObserver' in window) {
             const stageIo = new IntersectionObserver((entries) => {
