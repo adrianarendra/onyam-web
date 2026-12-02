@@ -87,14 +87,14 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.06;
+        renderer.toneMappingExposure = 0.86;
 
         const scene = new THREE.Scene();
 
         // Studio PBR environment reflections for wet sauces, ceramic glaze, and crispy sheen
         const pmrem = new THREE.PMREMGenerator(renderer);
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-        scene.environmentIntensity = 0.55;
+        scene.environmentIntensity = 0.28;
 
         const camera = new THREE.PerspectiveCamera(31, width / height, 0.1, 40);
         camera.position.set(2.35, 1.95, 3.85);
@@ -127,11 +127,11 @@
             }
         });
 
-        // Three-point culinary photography lighting
-        const hemiLight = new THREE.HemisphereLight(0xfff9f0, 0x8c5230, 0.95);
+        // Three-point culinary photography lighting (balanced exposure, rich midtones)
+        const hemiLight = new THREE.HemisphereLight(0xfff5e6, 0x703f23, 0.45);
         scene.add(hemiLight);
 
-        const keyLight = new THREE.DirectionalLight(0xfff4e4, 2.15);
+        const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.38);
         keyLight.position.set(3.8, 6.2, 4.1);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(2048, 2048);
@@ -146,11 +146,11 @@
         keyLight.shadow.normalBias = 0.015;
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffe1be, 1.25);
+        const rimLight = new THREE.DirectionalLight(0xffd3a6, 0.7);
         rimLight.position.set(-4.2, 2.8, -3.5);
         scene.add(rimLight);
 
-        const frontBounce = new THREE.DirectionalLight(0xfff6ea, 0.65);
+        const frontBounce = new THREE.DirectionalLight(0xfff1de, 0.22);
         frontBounce.position.set(0.4, 0.9, 4.5);
         scene.add(frontBounce);
 
@@ -175,18 +175,18 @@
             const bctx = b.getContext('2d');
             const rand = mulberry32(101);
 
-            ctx.fillStyle = '#FFF3DB';
+            ctx.fillStyle = '#F2DCBA';
             ctx.fillRect(0, 0, size, size);
-            bctx.fillStyle = '#D8D8D8';
+            bctx.fillStyle = '#D0D0D0';
             bctx.fillRect(0, 0, size, size);
 
             // Subtle toasted crust gradient near top and bottom edges of cut bread slice
             const grad = ctx.createLinearGradient(0, 0, 0, size);
-            grad.addColorStop(0, 'rgba(182, 108, 44, 0.65)');
-            grad.addColorStop(0.14, 'rgba(235, 184, 118, 0.16)');
-            grad.addColorStop(0.5, 'rgba(255, 245, 224, 0)');
-            grad.addColorStop(0.86, 'rgba(235, 184, 118, 0.16)');
-            grad.addColorStop(1, 'rgba(182, 108, 44, 0.65)');
+            grad.addColorStop(0, 'rgba(156, 86, 30, 0.72)');
+            grad.addColorStop(0.16, 'rgba(218, 162, 92, 0.22)');
+            grad.addColorStop(0.5, 'rgba(242, 220, 186, 0)');
+            grad.addColorStop(0.84, 'rgba(218, 162, 92, 0.22)');
+            grad.addColorStop(1, 'rgba(156, 86, 30, 0.72)');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, size, size);
 
@@ -194,14 +194,14 @@
             for (let i = 0; i < 1600; i++) {
                 const x = rand() * size;
                 const y = rand() * size;
-                const r = 0.8 + rand() * 3.2;
-                const alpha = 0.08 + rand() * 0.18;
-                ctx.fillStyle = `rgba(201, 154, 96, ${alpha})`;
+                const r = 0.9 + rand() * 3.2;
+                const alpha = 0.14 + rand() * 0.24;
+                ctx.fillStyle = `rgba(176, 126, 68, ${alpha})`;
                 ctx.beginPath();
                 ctx.ellipse(x, y, r, r * (0.55 + rand() * 0.7), rand() * Math.PI, 0, Math.PI * 2);
                 ctx.fill();
 
-                bctx.fillStyle = `rgba(45, 45, 45, ${0.15 + rand() * 0.35})`;
+                bctx.fillStyle = `rgba(38, 38, 38, ${0.22 + rand() * 0.42})`;
                 bctx.beginPath();
                 bctx.ellipse(x, y, r, r * (0.55 + rand() * 0.7), rand() * Math.PI, 0, Math.PI * 2);
                 bctx.fill();
@@ -223,8 +223,8 @@
             const bctx = b.getContext('2d');
             const rand = mulberry32(202);
 
-            // Tender creamy chicken breast core
-            ctx.fillStyle = '#FBEBD2';
+            // Tender warm chicken breast core
+            ctx.fillStyle = '#F2D7B0';
             ctx.fillRect(0, 0, size, size);
             bctx.fillStyle = '#B8B8B8';
             bctx.fillRect(0, 0, size, size);
@@ -235,7 +235,7 @@
                 const y = rand() * size;
                 const w = 10 + rand() * 26;
                 const h = 1.4 + rand() * 2.8;
-                ctx.fillStyle = rand() > 0.5 ? 'rgba(232, 198, 155, 0.32)' : 'rgba(255, 250, 240, 0.45)';
+                ctx.fillStyle = rand() > 0.5 ? 'rgba(206, 168, 120, 0.42)' : 'rgba(248, 232, 206, 0.45)';
                 ctx.fillRect(x, y, w, h);
                 bctx.fillStyle = 'rgba(150, 150, 150, 0.35)';
                 bctx.fillRect(x, y, w, h);
@@ -471,10 +471,10 @@
             metalness: 0.0,
         });
         const matCrust = new THREE.MeshStandardMaterial({
-            color: 0xc27739,
+            color: 0xa85d26,
             bumpMap: breadMaps.bump,
-            bumpScale: 0.028,
-            roughness: 0.76,
+            bumpScale: 0.032,
+            roughness: 0.82,
             metalness: 0.02,
         });
         const matPanko = new THREE.MeshStandardMaterial({
@@ -532,10 +532,10 @@
             clearcoatRoughness: 0.1,
         });
         const matPaperWrap = new THREE.MeshStandardMaterial({
-            color: 0xf4e8d8,
+            color: 0xe6d2ba,
             bumpMap: breadMaps.bump,
-            bumpScale: 0.008,
-            roughness: 0.86,
+            bumpScale: 0.01,
+            roughness: 0.88,
             side: THREE.DoubleSide,
         });
         const matWood = new THREE.MeshStandardMaterial({
@@ -865,10 +865,10 @@
         ];
         const plateGeo = new THREE.LatheGeometry(plateProfile, 64);
         const plateMat = new THREE.MeshPhysicalMaterial({
-            color: 0xfffcf8,
-            roughness: 0.22,
-            clearcoat: 0.55,
-            clearcoatRoughness: 0.2,
+            color: 0xf7efe5,
+            roughness: 0.28,
+            clearcoat: 0.4,
+            clearcoatRoughness: 0.25,
         });
         const plate = new THREE.Mesh(plateGeo, plateMat);
         plate.receiveShadow = true;
