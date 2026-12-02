@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
     <script>
@@ -32,6 +33,9 @@
             <nav class="flex items-center gap-4 sm:gap-6 text-sm font-medium">
                 @yield('nav_actions')
             </nav>
+        </div>
+        <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[3px] bg-cocoa-border/50 overflow-hidden pointer-events-none">
+            <div id="scroll-progress" class="scroll-progress-bar h-full w-full bg-cocoa"></div>
         </div>
     </header>
 
@@ -79,11 +83,55 @@
                 const gsap = window.gsap;
                 gsap.registerPlugin(window.ScrollTrigger);
 
+                let lenis = null;
+                if (window.Lenis) {
+                    lenis = new window.Lenis({
+                        duration: 1.05,
+                        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                        smoothWheel: true,
+                    });
+                    window.onyamLenis = lenis;
+                    lenis.on('scroll', window.ScrollTrigger.update);
+                    gsap.ticker.add((time) => {
+                        lenis.raf(time * 1000);
+                    });
+                    gsap.ticker.lagSmoothing(0);
+                }
+
+                document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+                    anchor.addEventListener('click', (e) => {
+                        const targetId = anchor.getAttribute('href');
+                        if (!targetId || targetId === '#') return;
+                        const targetEl = document.querySelector(targetId);
+                        if (!targetEl) return;
+                        e.preventDefault();
+                        if (lenis) {
+                            lenis.scrollTo(targetEl, { offset: -72, duration: 0.9 });
+                        } else {
+                            targetEl.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    });
+                });
+
+                const progressBar = document.getElementById('scroll-progress');
+                if (progressBar) {
+                    gsap.to(progressBar, {
+                        scaleX: 1,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: document.documentElement,
+                            start: 'top top',
+                            end: 'bottom bottom',
+                            scrub: 0.15,
+                        },
+                    });
+                }
+
                 const inView = [];
                 const belowFold = [];
                 const vh = window.innerHeight || document.documentElement.clientHeight;
 
-                gsap.set(revealEls, { opacity: 0, y: 18 });
+                gsap.set(revealEls, { opacity: 0, y: 22 });
                 revealEls.forEach((el) => {
                     el.setAttribute('data-reveal', 'visible');
                     const rect = el.getBoundingClientRect();
@@ -98,8 +146,8 @@
                     gsap.to(inView, {
                         opacity: 1,
                         y: 0,
-                        duration: 0.52,
-                        stagger: 0.08,
+                        duration: 0.55,
+                        stagger: 0.09,
                         ease: 'power3.out',
                         clearProps: 'transform,opacity',
                     });
@@ -110,16 +158,35 @@
                     gsap.to(el, {
                         opacity: 1,
                         y: 0,
-                        duration: 0.5,
-                        delay: delayIdx * 0.07,
+                        duration: 0.55,
+                        delay: delayIdx * 0.06,
                         ease: 'power3.out',
                         clearProps: 'transform,opacity',
                         scrollTrigger: {
                             trigger: el,
-                            start: 'top 90%',
+                            start: 'top 86%',
                             once: true,
                         },
                     });
+
+                    const media = el.querySelector('.gs-media-zoom');
+                    if (media) {
+                        gsap.fromTo(
+                            media,
+                            { scale: 1.09 },
+                            {
+                                scale: 1,
+                                duration: 0.75,
+                                ease: 'power2.out',
+                                clearProps: 'transform',
+                                scrollTrigger: {
+                                    trigger: el,
+                                    start: 'top 86%',
+                                    once: true,
+                                },
+                            }
+                        );
+                    }
                 });
 
                 return;

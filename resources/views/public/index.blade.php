@@ -23,18 +23,18 @@
     <!-- Asymmetric Split Hero -->
     <section class="border-b-2 border-espresso">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <div class="lg:col-span-6 space-y-4 sm:space-y-5" data-reveal>
-                <h1 class="font-display text-[30px] sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-espresso">
+            <div class="lg:col-span-6 space-y-4 sm:space-y-5">
+                <h1 class="font-display text-[30px] sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-espresso" data-reveal>
                     {{ $onyam['tagline'] }}.
                 </h1>
-                <p class="text-sm sm:text-lg text-zinc-700 max-w-[46ch] leading-relaxed">
+                <p class="text-sm sm:text-lg text-zinc-700 max-w-[46ch] leading-relaxed" data-reveal data-reveal-delay="1">
                     {{ $onyam['deskripsi'] }}
                 </p>
-                <div class="flex flex-wrap items-center gap-4 pt-1">
-                    <a href="#menu-section" class="px-6 py-3 rounded-full bg-cocoa text-white text-sm font-bold hover:bg-cocoa-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.97] whitespace-nowrap">
+                <div class="flex flex-wrap items-center gap-4 pt-1" data-reveal data-reveal-delay="2">
+                    <a href="#menu-section" class="px-6 py-3 rounded-full bg-cocoa text-white text-sm font-bold hover:bg-cocoa-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.95] whitespace-nowrap">
                         Pesan PO
                     </a>
-                    <a href="#po-drawer" class="text-xs sm:text-sm font-bold text-espresso underline underline-offset-4 decoration-cocoa-border hover:text-cocoa transition-colors whitespace-nowrap">
+                    <a href="#po-drawer" class="text-xs sm:text-sm font-bold text-espresso underline underline-offset-4 decoration-cocoa-border hover:text-cocoa transition-colors active:opacity-75 whitespace-nowrap">
                         Form Pemesanan
                     </a>
                 </div>
@@ -69,7 +69,7 @@
 
     <!-- Category Filter & Editorial Menu List -->
     <section id="menu-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6" data-reveal>
             <div>
                 <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-espresso">Menu Pre-Order</h2>
                 <p class="text-sm text-zinc-600 mt-1">Pilih porsi yang ingin dipesan untuk jadwal PO terdekat.</p>
@@ -96,7 +96,7 @@
                     <article class="menu-row group p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 {{ $oldQty > 0 ? 'is-selected' : '' }}" data-reveal data-reveal-delay="{{ min($loop->index, 3) }}" data-category="{{ $menu->kategori->value }}" data-menu-id="{{ $menu->id }}" data-menu-name="{{ $menu->nama_menu }}" data-menu-price="{{ $menu->harga_jual }}">
                         <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
                             <div class="w-full sm:w-44 h-44 sm:h-32 overflow-hidden border border-espresso bg-cocoa-soft shrink-0">
-                                <img src="{{ $menu->gambar_url }}" alt="{{ $menu->nama_menu }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
+                                <img src="{{ $menu->gambar_url }}" alt="{{ $menu->nama_menu }}" class="gs-media-zoom w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
                             </div>
                             <div class="space-y-1 max-w-lg">
                                 <div class="text-xs font-bold text-cocoa">{{ $menu->kategori->getLabel() }}</div>
@@ -331,6 +331,7 @@
             if (minus) {
                 minus.addEventListener('click', () => {
                     input.value = String(Math.max(0, (parseInt(input.value || '0', 10) || 0) - 1));
+                    triggerPop(minus);
                     triggerPop(input);
                     recalc();
                 });
@@ -338,6 +339,7 @@
             if (plus) {
                 plus.addEventListener('click', () => {
                     input.value = String(Math.min(50, (parseInt(input.value || '0', 10) || 0) + 1));
+                    triggerPop(plus);
                     triggerPop(input);
                     recalc();
                 });
@@ -350,6 +352,7 @@
         const pills = document.querySelectorAll('.cat-pill');
         pills.forEach((pill) => {
             pill.addEventListener('click', () => {
+                triggerPop(pill);
                 const selected = pill.dataset.cat;
                 pills.forEach((p) => {
                     const active = p.dataset.cat === selected;

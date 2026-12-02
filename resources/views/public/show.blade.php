@@ -31,7 +31,7 @@
                     <div class="font-display text-base font-bold text-espresso">QRIS {{ $onyam['nama_usaha'] }}</div>
 
                     @if($qrisExists)
-                        <img src="{{ asset($onyam['qris_path']) }}" alt="QRIS {{ $onyam['nama_usaha'] }}" class="w-full max-w-[240px] h-auto block bg-white border-2 border-espresso">
+                        <img src="{{ asset($onyam['qris_path']) }}" alt="QRIS {{ $onyam['nama_usaha'] }}" class="gs-media-zoom w-full max-w-[240px] h-auto block bg-white border-2 border-espresso">
                     @else
                         <div class="w-48 h-48 bg-white border-2 border-dashed border-espresso flex flex-col items-center justify-center p-4">
                             <i class="ti ti-qrcode text-6xl text-espresso"></i>

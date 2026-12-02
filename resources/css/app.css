@@ -137,9 +137,22 @@
     transition: transform 220ms var(--ease-snappy), box-shadow 220ms var(--ease-snappy);
 }
 
-.onyam-lift:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 0 var(--color-espresso);
+@media (hover: hover) {
+    .onyam-lift:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 4px 4px 0 0 var(--color-espresso);
+    }
+}
+
+.onyam-lift:active {
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 0 var(--color-espresso);
+}
+
+.scroll-progress-bar {
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
