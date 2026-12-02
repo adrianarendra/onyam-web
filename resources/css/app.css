@@ -56,17 +56,21 @@
 .js-motion [data-reveal] {
     opacity: 0;
     transform: translateY(14px);
+}
+
+.js-css-reveal [data-reveal] {
     transition: opacity 0.45s var(--ease-snappy), transform 0.45s var(--ease-snappy);
     will-change: opacity, transform;
 }
 
 .js-motion [data-reveal='visible'] {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    transition: none;
 }
 
-.js-motion [data-reveal='gsap'] {
-    transition: none !important;
+.js-css-reveal [data-reveal='visible'] {
+    transition: opacity 0.45s var(--ease-snappy), transform 0.45s var(--ease-snappy);
 }
 
 .js-motion [data-reveal-delay='1'] {

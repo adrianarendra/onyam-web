@@ -83,8 +83,9 @@
                 const belowFold = [];
                 const vh = window.innerHeight || document.documentElement.clientHeight;
 
+                gsap.set(revealEls, { opacity: 0, y: 18 });
                 revealEls.forEach((el) => {
-                    el.setAttribute('data-reveal', 'gsap');
+                    el.setAttribute('data-reveal', 'visible');
                     const rect = el.getBoundingClientRect();
                     if (rect.top < vh * 0.92) {
                         inView.push(el);
@@ -94,45 +95,37 @@
                 });
 
                 if (inView.length) {
-                    gsap.fromTo(
-                        inView,
-                        { opacity: 0, y: 18 },
-                        {
-                            opacity: 1,
-                            y: 0,
-                            duration: 0.55,
-                            stagger: 0.08,
-                            ease: 'power3.out',
-                            clearProps: 'transform,opacity',
-                            onComplete: () => inView.forEach((el) => el.setAttribute('data-reveal', 'visible')),
-                        }
-                    );
+                    gsap.to(inView, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.52,
+                        stagger: 0.08,
+                        ease: 'power3.out',
+                        clearProps: 'transform,opacity',
+                    });
                 }
 
                 belowFold.forEach((el) => {
                     const delayIdx = parseInt(el.dataset.revealDelay || '0', 10) || 0;
-                    gsap.fromTo(
-                        el,
-                        { opacity: 0, y: 20 },
-                        {
-                            opacity: 1,
-                            y: 0,
-                            duration: 0.5,
-                            delay: delayIdx * 0.07,
-                            ease: 'power3.out',
-                            clearProps: 'transform,opacity',
-                            scrollTrigger: {
-                                trigger: el,
-                                start: 'top 90%',
-                                once: true,
-                            },
-                            onComplete: () => el.setAttribute('data-reveal', 'visible'),
-                        }
-                    );
+                    gsap.to(el, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.5,
+                        delay: delayIdx * 0.07,
+                        ease: 'power3.out',
+                        clearProps: 'transform,opacity',
+                        scrollTrigger: {
+                            trigger: el,
+                            start: 'top 90%',
+                            once: true,
+                        },
+                    });
                 });
 
                 return;
             }
+
+            document.documentElement.classList.add('js-css-reveal');
 
             if (!('IntersectionObserver' in window)) {
                 revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
