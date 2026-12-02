@@ -6,6 +6,7 @@ use App\Filament\Resources\Orders\Actions\TandaiLunasAction;
 use App\Filament\Resources\Orders\OrderResource;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
+use Livewire\Attributes\On;
 
 class ViewOrder extends ViewRecord
 {
@@ -17,5 +18,15 @@ class ViewOrder extends ViewRecord
             TandaiLunasAction::make(),
             EditAction::make(),
         ];
+    }
+
+    /**
+     * Memuat ulang PO setelah item ditambah, diubah, atau dihapus di relation manager,
+     * agar total_harga di halaman langsung berubah.
+     */
+    #[On('itemPesananBerubah')]
+    public function muatUlangPesanan(): void
+    {
+        $this->record->refresh();
     }
 }
