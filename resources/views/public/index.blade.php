@@ -41,7 +41,7 @@
             </div>
             <div class="lg:col-span-6" data-reveal data-reveal-delay="1">
                 <div class="onyam-lift border-2 border-espresso bg-cocoa-soft overflow-hidden">
-                    <div class="relative w-full h-56 sm:h-[275px] bg-[#FAF3EE] flex items-end justify-center overflow-hidden">
+                    <div class="relative w-full h-56 sm:h-[275px] bg-[#FAEEE2] flex items-end justify-center overflow-hidden">
                         <img
                             id="mascot-hero-img"
                             src="{{ asset('images/mascot-onyam-hero.jpg') }}"
