@@ -40,28 +40,38 @@
                 </div>
             </div>
             <div class="lg:col-span-6" data-reveal data-reveal-delay="1">
-                <div class="onyam-lift border-2 border-espresso bg-cocoa-soft p-5 sm:p-7 space-y-4">
-                    <div class="flex items-center justify-between border-b-2 border-espresso pb-3">
-                        <h2 class="font-display text-lg sm:text-xl font-bold text-espresso">Informasi Pre-Order</h2>
-                        <span class="px-2.5 py-0.5 rounded-full border border-espresso bg-white text-[11px] font-bold text-cocoa">Resmi</span>
+                <div class="onyam-lift border-2 border-espresso bg-cocoa-soft overflow-hidden">
+                    <div class="relative w-full h-56 sm:h-[275px] bg-[#FAF3EE] flex items-end justify-center overflow-hidden">
+                        <img
+                            id="mascot-hero-img"
+                            src="{{ asset('images/mascot-onyam-hero.jpg') }}"
+                            alt="Maskot {{ $onyam['nama_usaha'] }} menyajikan Sandwich dan Nasi Kepal"
+                            class="w-full h-full object-contain object-bottom cursor-pointer transition-transform duration-300"
+                        >
+                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full border border-espresso bg-white/95 text-[11px] font-bold text-espresso">
+                            {{ $onyam['nama_usaha'] }} Maskot
+                        </span>
                     </div>
-                    <dl class="space-y-3 text-sm">
-                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-cocoa-border pb-2.5">
-                            <dt class="font-bold text-espresso">Jadwal PO</dt>
-                            <dd class="text-zinc-700 sm:text-right">{{ implode(' & ', (array) ($onyam['hari_po'] ?? [])) }}</dd>
+                    <div class="border-t-2 border-espresso bg-white p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-cocoa-border pb-2">
+                            <h2 class="font-display text-base sm:text-lg font-bold text-espresso">Informasi Pre-Order</h2>
+                            <span class="px-2.5 py-0.5 rounded-full border border-espresso bg-cocoa-soft text-[11px] font-bold text-cocoa">Resmi</span>
                         </div>
-                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-cocoa-border pb-2.5">
-                            <dt class="font-bold text-espresso">Batas Pesan / Antar</dt>
-                            <dd class="text-zinc-700 sm:text-right font-mono text-xs sm:text-sm">{{ $onyam['batas_jam_antar'] }} WIB</dd>
-                        </div>
-                        <div class="space-y-1">
-                            <dt class="font-bold text-espresso">Titik Ambil Utama</dt>
-                            <dd class="text-zinc-700 leading-relaxed">{{ implode(', ', $titikAmbil) }} (delivery menyesuaikan hari pengantaran)</dd>
-                        </div>
-                    </dl>
-                    <p class="pt-1 text-xs text-zinc-600 leading-relaxed border-t border-cocoa-border">
-                        Pembayaran QRIS, tunai, atau transfer. Setiap menu memiliki nominal harga pas untuk memudahkan verifikasi.
-                    </p>
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                            <div>
+                                <dt class="font-bold text-espresso text-xs">Jadwal PO</dt>
+                                <dd class="text-zinc-700 mt-0.5">{{ implode(' & ', (array) ($onyam['hari_po'] ?? [])) }}</dd>
+                            </div>
+                            <div>
+                                <dt class="font-bold text-espresso text-xs">Batas Pesan / Antar</dt>
+                                <dd class="text-zinc-700 font-mono mt-0.5">{{ $onyam['batas_jam_antar'] }} WIB</dd>
+                            </div>
+                            <div>
+                                <dt class="font-bold text-espresso text-xs">Titik Ambil Utama</dt>
+                                <dd class="text-zinc-700 mt-0.5 leading-snug">{{ implode(', ', $titikAmbil) }} (delivery sesuai jadwal)</dd>
+                            </div>
+                        </dl>
+                    </div>
                 </div>
             </div>
         </div>
@@ -411,6 +421,23 @@
             checkoutForm.addEventListener('submit', () => {
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Mengirim Pre-Order...';
+            });
+        }
+
+        const mascotImg = document.getElementById('mascot-hero-img');
+        if (mascotImg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            window.addEventListener('DOMContentLoaded', () => {
+                if (!window.gsap) return;
+                window.gsap.to(mascotImg, {
+                    y: -4,
+                    duration: 2.1,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                });
+            });
+            mascotImg.addEventListener('click', () => {
+                if (window.onyamPop) window.onyamPop(mascotImg);
             });
         }
 
