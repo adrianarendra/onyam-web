@@ -40,34 +40,14 @@
                 </div>
             </div>
             <div class="lg:col-span-6" data-reveal data-reveal-delay="1">
-                <div class="onyam-lift border-2 border-espresso bg-cocoa-soft overflow-hidden">
-                    <div class="relative w-full h-56 sm:h-[275px] bg-[#FBEFE0] flex items-end justify-center overflow-hidden">
+                <div class="onyam-lift border-2 border-espresso bg-[#FBEFE0] overflow-hidden">
+                    <div class="relative w-full h-60 sm:h-[340px] flex items-end justify-center overflow-hidden">
                         <img
                             id="mascot-hero-img"
                             src="{{ asset('images/mascot-onyam-hero.jpg') }}"
                             alt="Maskot {{ $onyam['nama_usaha'] }} menyajikan Sandwich dan Nasi Kepal"
                             class="w-full h-full object-contain object-bottom cursor-pointer transition-transform duration-300"
                         >
-                    </div>
-                    <div class="border-t-2 border-espresso bg-white p-4 sm:p-5 space-y-3">
-                        <div class="flex items-center justify-between border-b border-cocoa-border pb-2">
-                            <h2 class="font-display text-base sm:text-lg font-bold text-espresso">Informasi Pre-Order</h2>
-                            <span class="px-2.5 py-0.5 rounded-full border border-espresso bg-cocoa-soft text-[11px] font-bold text-cocoa">Resmi</span>
-                        </div>
-                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
-                            <div>
-                                <dt class="font-bold text-espresso text-xs">Jadwal PO</dt>
-                                <dd class="text-zinc-700 mt-0.5">{{ implode(' & ', (array) ($onyam['hari_po'] ?? [])) }}</dd>
-                            </div>
-                            <div>
-                                <dt class="font-bold text-espresso text-xs">Batas Pesan / Antar</dt>
-                                <dd class="text-zinc-700 font-mono mt-0.5">{{ $onyam['batas_jam_antar'] }} WIB</dd>
-                            </div>
-                            <div>
-                                <dt class="font-bold text-espresso text-xs">Titik Ambil Utama</dt>
-                                <dd class="text-zinc-700 mt-0.5 leading-snug">{{ implode(', ', $titikAmbil) }} (delivery sesuai jadwal)</dd>
-                            </div>
-                        </dl>
                     </div>
                 </div>
             </div>
