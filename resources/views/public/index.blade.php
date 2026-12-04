@@ -41,16 +41,13 @@
             </div>
             <div class="lg:col-span-6" data-reveal data-reveal-delay="1">
                 <div class="onyam-lift border-2 border-espresso bg-cocoa-soft overflow-hidden">
-                    <div class="relative w-full h-56 sm:h-[275px] bg-[#FAEEE2] flex items-end justify-center overflow-hidden">
+                    <div class="relative w-full h-56 sm:h-[275px] bg-[#FBEFE0] flex items-end justify-center overflow-hidden">
                         <img
                             id="mascot-hero-img"
                             src="{{ asset('images/mascot-onyam-hero.jpg') }}"
                             alt="Maskot {{ $onyam['nama_usaha'] }} menyajikan Sandwich dan Nasi Kepal"
                             class="w-full h-full object-contain object-bottom cursor-pointer transition-transform duration-300"
                         >
-                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full border border-espresso bg-white/95 text-[11px] font-bold text-espresso">
-                            {{ $onyam['nama_usaha'] }} Maskot
-                        </span>
                     </div>
                     <div class="border-t-2 border-espresso bg-white p-4 sm:p-5 space-y-3">
                         <div class="flex items-center justify-between border-b border-cocoa-border pb-2">
