@@ -26,7 +26,6 @@
                 <img src="{{ asset($onyam['logo_path']) }}" alt="Logo {{ $onyam['nama_usaha'] }}" class="w-9 h-9 rounded-full object-cover border border-espresso bg-white">
                 <div class="leading-tight">
                     <span class="font-display font-bold text-base sm:text-lg tracking-tight text-espresso block">{{ $onyam['nama_usaha'] }}</span>
-                    <span class="hidden sm:block text-[11px] text-zinc-600">Pre-Order Resmi</span>
                 </div>
             </a>
 
