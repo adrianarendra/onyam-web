@@ -143,9 +143,15 @@ Logo, foto produk, dan company profile berasal dari folder Google Drive mitra: _
 
 Company profile PDF (25 MB) tidak di-commit. Status aset dan lokasi tujuannya ada di SPEC.md Bagian 8.
 
-## Halaman Publik (diisi Fahmi)
+## Halaman Publik
 
-_Belum diisi._
+Halaman publik untuk pembeli berjalan tanpa login melalui `PublicOrderController` dengan tiga route utama di `routes/web.php`:
+
+- `GET /` (`beranda`): menampilkan Hero dan kartu Informasi Pre-Order dari `config/onyam.php`, katalog menu aktif dengan filter kategori (`Onyam Bread` dan `Onyam Rice`), ulasan pelanggan, serta form pemesanan PO dengan hitung estimasi total otomatis.
+- `POST /po` (`po.store`): memvalidasi input pembeli lewat `StorePublicOrderRequest`, menghitung `harga_satuan`, `subtotal`, dan `total_harga` di server dari tabel `menus`, lalu membuat kode PO otomatis (`PO-YYYYMMDD-NNN`).
+- `GET /po/{order:kode_po}` (`po.show`): menampilkan ringkasan pesanan, nomor WhatsApp tersamar, total nominal pas, QRIS statis mitra (`public/images/qris-onyam.png`), serta tombol **Konfirmasi ke Admin** yang mengarah ke WhatsApp admin D.ONYAM.
+
+Aset gambar dikelola di `public/images/` (`logo-onyam.png`, `qris-onyam.png`, `placeholder-menu.png`, dan foto menu di `public/images/menu/`), dengan styling Tailwind CSS v4 (`resources/css/app.css`) dan pengujian di `tests/Feature/PublicOrderTest.php`.
 
 ## Data Contoh dan Rekap (diisi Sebastian)
 
