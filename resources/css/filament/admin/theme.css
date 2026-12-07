@@ -136,27 +136,12 @@ img.fi-logo {
 }
 
 @media (min-width: 1024px) {
-    .fi-sidebar:not(.fi-sidebar-open) .onyam-brand-text {
-        display: none;
-    }
-
     .fi-topbar-start {
         margin-inline-end: 1rem;
     }
 
-    .fi-topbar-start > a:has(.fi-logo),
-    .fi-topbar-start > .fi-logo {
-        order: -1;
-        margin-inline-start: 0;
-    }
-
     .fi-topbar-start .fi-logo {
         margin-inline-start: 0;
-    }
-
-    .fi-topbar-collapse-sidebar-btn-ctn {
-        order: 1;
-        margin-inline-start: 0.75rem;
     }
 }
 

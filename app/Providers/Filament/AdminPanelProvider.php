@@ -41,7 +41,6 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Stone,
             ])
             ->font('DM Sans', provider: GoogleFontProvider::class)
-            ->sidebarCollapsibleOnDesktop()
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
                 fn (): View => view('filament.hooks.login-tagline'),
