@@ -5,9 +5,9 @@
 @section('nav_actions')
     <a href="#menu-section" class="hidden sm:inline hover:text-cocoa transition-colors">Menu PO</a>
     <a href="#ulasan" class="hidden sm:inline hover:text-cocoa transition-colors">Ulasan</a>
-    <a href="#po-drawer" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cocoa text-white text-xs sm:text-sm font-bold hover:bg-cocoa-hover transition-transform active:scale-[0.98] whitespace-nowrap">
+    <a href="#po-drawer" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cocoa text-white text-xs sm:text-sm font-bold hover:bg-cocoa-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.97] whitespace-nowrap">
         <span>Checkout PO</span>
-        <span id="badge-count" class="font-mono text-xs bg-espresso text-white px-2 py-0.5 rounded-full">0</span>
+        <span id="badge-count" class="badge-pulse font-mono text-xs bg-espresso text-white px-2 py-0.5 rounded-full">0</span>
     </a>
 @endsection
 
@@ -24,44 +24,31 @@
     <section class="border-b-2 border-espresso">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             <div class="lg:col-span-6 space-y-4 sm:space-y-5">
-                <h1 class="font-display text-[30px] sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-espresso">
+                <h1 class="font-display text-[30px] sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-espresso" data-reveal>
                     {{ $onyam['tagline'] }}.
                 </h1>
-                <p class="text-sm sm:text-lg text-zinc-700 max-w-[46ch] leading-relaxed">
+                <p class="text-sm sm:text-lg text-zinc-700 max-w-[46ch] leading-relaxed" data-reveal data-reveal-delay="1">
                     {{ $onyam['deskripsi'] }}
                 </p>
-                <div class="flex flex-wrap items-center gap-4 pt-1">
-                    <a href="#menu-section" class="px-6 py-3 rounded-full bg-cocoa text-white text-sm font-bold hover:bg-cocoa-hover transition-transform active:scale-[0.98] whitespace-nowrap">
+                <div class="flex flex-wrap items-center gap-4 pt-1" data-reveal data-reveal-delay="2">
+                    <a href="#menu-section" class="px-6 py-3 rounded-full bg-cocoa text-white text-sm font-bold hover:bg-cocoa-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.95] whitespace-nowrap">
                         Pesan PO
                     </a>
-                    <a href="#po-drawer" class="text-xs sm:text-sm font-bold text-espresso underline underline-offset-4 decoration-cocoa-border hover:text-cocoa whitespace-nowrap">
+                    <a href="#po-drawer" class="text-xs sm:text-sm font-bold text-espresso underline underline-offset-4 decoration-cocoa-border hover:text-cocoa transition-colors active:opacity-75 whitespace-nowrap">
                         Form Pemesanan
                     </a>
                 </div>
             </div>
-            <div class="lg:col-span-6">
-                <div class="border-2 border-espresso bg-cocoa-soft p-5 sm:p-7 space-y-4">
-                    <div class="flex items-center justify-between border-b-2 border-espresso pb-3">
-                        <h2 class="font-display text-lg sm:text-xl font-bold text-espresso">Informasi Pre-Order</h2>
-                        <span class="px-2.5 py-0.5 rounded-full border border-espresso bg-white text-[11px] font-bold text-cocoa">Resmi</span>
+            <div class="lg:col-span-6" data-reveal data-reveal-delay="1">
+                <div class="onyam-lift border-2 border-espresso bg-[#FBEFE0] overflow-hidden">
+                    <div class="relative w-full h-60 sm:h-[340px] flex items-end justify-center overflow-hidden">
+                        <img
+                            id="mascot-hero-img"
+                            src="{{ asset('images/mascot-onyam-hero.jpg') }}"
+                            alt="Maskot {{ $onyam['nama_usaha'] }} menyajikan Sandwich dan Nasi Kepal"
+                            class="w-full h-full object-contain object-bottom cursor-pointer transition-transform duration-300"
+                        >
                     </div>
-                    <dl class="space-y-3 text-sm">
-                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-cocoa-border pb-2.5">
-                            <dt class="font-bold text-espresso">Jadwal PO</dt>
-                            <dd class="text-zinc-700 sm:text-right">{{ implode(' & ', (array) ($onyam['hari_po'] ?? [])) }}</dd>
-                        </div>
-                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-cocoa-border pb-2.5">
-                            <dt class="font-bold text-espresso">Batas Pesan / Antar</dt>
-                            <dd class="text-zinc-700 sm:text-right font-mono text-xs sm:text-sm">{{ $onyam['batas_jam_antar'] }} WIB</dd>
-                        </div>
-                        <div class="space-y-1">
-                            <dt class="font-bold text-espresso">Titik Ambil Utama</dt>
-                            <dd class="text-zinc-700 leading-relaxed">{{ implode(', ', $titikAmbil) }} (delivery menyesuaikan hari pengantaran)</dd>
-                        </div>
-                    </dl>
-                    <p class="pt-1 text-xs text-zinc-600 leading-relaxed border-t border-cocoa-border">
-                        Pembayaran QRIS, tunai, atau transfer. Setiap menu memiliki nominal harga pas untuk memudahkan verifikasi.
-                    </p>
                 </div>
             </div>
         </div>
@@ -69,15 +56,15 @@
 
     <!-- Category Filter & Editorial Menu List -->
     <section id="menu-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6" data-reveal>
             <div>
                 <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-espresso">Menu Pre-Order</h2>
                 <p class="text-sm text-zinc-600 mt-1">Pilih porsi yang ingin dipesan untuk jadwal PO terdekat.</p>
             </div>
             <div class="flex flex-wrap gap-2" id="cat-pills">
-                <button type="button" data-cat="all" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-espresso text-white whitespace-nowrap">Semua</button>
+                <button type="button" data-cat="all" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-espresso text-white transition-all duration-200 active:scale-[0.96] whitespace-nowrap">Semua</button>
                 @foreach($kategoriOptions as $katValue => $katLabel)
-                    <button type="button" data-cat="{{ $katValue }}" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-white text-espresso hover:bg-cocoa-soft whitespace-nowrap">{{ $katLabel }}</button>
+                    <button type="button" data-cat="{{ $katValue }}" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-white text-espresso hover:bg-cocoa-soft transition-all duration-200 active:scale-[0.96] whitespace-nowrap">{{ $katLabel }}</button>
                 @endforeach
             </div>
         </div>
@@ -93,9 +80,11 @@
                     @php
                         $oldQty = (int) old('items.' . $menu->id, 0);
                     @endphp
-                    <article class="menu-row p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6" data-category="{{ $menu->kategori->value }}" data-menu-id="{{ $menu->id }}" data-menu-name="{{ $menu->nama_menu }}" data-menu-price="{{ $menu->harga_jual }}">
+                    <article class="menu-row group p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 {{ $oldQty > 0 ? 'is-selected' : '' }}" data-reveal data-reveal-delay="{{ min($loop->index, 3) }}" data-category="{{ $menu->kategori->value }}" data-menu-id="{{ $menu->id }}" data-menu-name="{{ $menu->nama_menu }}" data-menu-price="{{ $menu->harga_jual }}">
                         <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-                            <img src="{{ $menu->gambar_url }}" alt="{{ $menu->nama_menu }}" class="w-full sm:w-44 h-44 sm:h-32 object-cover border border-espresso bg-cocoa-soft shrink-0">
+                            <div class="w-full sm:w-44 h-44 sm:h-32 overflow-hidden border border-espresso bg-cocoa-soft shrink-0">
+                                <img src="{{ $menu->gambar_url }}" alt="{{ $menu->nama_menu }}" class="gs-media-zoom w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
+                            </div>
                             <div class="space-y-1 max-w-lg">
                                 <div class="text-xs font-bold text-cocoa">{{ $menu->kategori->getLabel() }}</div>
                                 <h3 class="font-display text-lg sm:text-xl font-bold text-espresso">{{ $menu->nama_menu }}</h3>
@@ -108,9 +97,9 @@
                         <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
                             <span class="font-mono text-lg font-bold text-espresso whitespace-nowrap">Rp {{ number_format($menu->harga_jual, 0, ',', '.') }}</span>
                             <div class="flex items-center gap-2">
-                                <button type="button" data-qty-minus="{{ $menu->id }}" class="w-9 h-9 rounded-full border-2 border-espresso font-bold text-espresso hover:bg-cocoa-soft transition-transform active:scale-[0.95]" aria-label="Kurangi {{ $menu->nama_menu }}">-</button>
-                                <input type="number" name="items[{{ $menu->id }}]" form="po-checkout-form" value="{{ $oldQty }}" min="0" max="50" data-qty-input="{{ $menu->id }}" class="w-12 text-center font-mono text-sm font-bold border-2 border-espresso py-1 bg-white text-espresso focus:outline-none focus:border-cocoa">
-                                <button type="button" data-qty-plus="{{ $menu->id }}" class="w-9 h-9 rounded-full bg-cocoa text-white font-bold hover:bg-cocoa-hover transition-transform active:scale-[0.95]" aria-label="Tambah {{ $menu->nama_menu }}">+</button>
+                                <button type="button" data-qty-minus="{{ $menu->id }}" class="w-9 h-9 rounded-full border-2 border-espresso font-bold text-espresso hover:bg-cocoa-soft hover:scale-105 active:scale-90 transition-transform duration-150" aria-label="Kurangi {{ $menu->nama_menu }}">-</button>
+                                <input type="number" name="items[{{ $menu->id }}]" form="po-checkout-form" value="{{ $oldQty }}" min="0" max="50" data-qty-input="{{ $menu->id }}" class="w-12 text-center font-mono text-sm font-bold border-2 border-espresso py-1 bg-white text-espresso focus:outline-none focus:border-cocoa transition-colors">
+                                <button type="button" data-qty-plus="{{ $menu->id }}" class="w-9 h-9 rounded-full bg-cocoa text-white font-bold hover:bg-cocoa-hover hover:scale-105 active:scale-90 transition-transform duration-150" aria-label="Tambah {{ $menu->nama_menu }}">+</button>
                             </div>
                         </div>
                     </article>
@@ -122,7 +111,7 @@
     <!-- Checkout Form & Live Summary -->
     <section id="po-drawer" class="bg-cocoa-soft border-t-2 border-espresso py-10 sm:py-14">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-7 bg-white border-2 border-espresso p-5 sm:p-8 space-y-5">
+            <div class="lg:col-span-7 bg-white border-2 border-espresso p-5 sm:p-8 space-y-5" data-reveal>
                 <div>
                     <h2 class="font-display text-2xl font-bold text-espresso">Form Pemesanan PO</h2>
                     <p class="text-sm text-zinc-600 mt-1">Isi data pemesan dan titik pengambilan. Tanpa perlu login.</p>
@@ -205,9 +194,9 @@
                     <div class="bg-cocoa-soft border-2 border-cocoa p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <div class="text-xs font-bold text-cocoa">Estimasi Total Bayar</div>
-                            <div id="live-total" class="font-mono text-2xl font-bold text-espresso">Rp 0</div>
+                            <div id="live-total" class="font-mono text-2xl font-bold text-espresso inline-block">Rp 0</div>
                         </div>
-                        <button type="submit" class="px-6 py-3 rounded-full bg-cocoa text-white text-sm font-bold hover:bg-cocoa-hover transition-transform active:scale-[0.98] whitespace-nowrap">
+                        <button id="po-submit-btn" type="submit" class="px-6 py-3 rounded-full bg-cocoa text-white text-sm font-bold hover:bg-cocoa-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.97] whitespace-nowrap disabled:opacity-70 disabled:cursor-wait">
                             Kirim Pre-Order
                         </button>
                     </div>
@@ -215,7 +204,7 @@
             </div>
 
             <!-- Live Ringkasan Keranjang -->
-            <aside class="lg:col-span-5 bg-white border-2 border-espresso p-5 sm:p-8 space-y-5 lg:sticky lg:top-24">
+            <aside class="lg:col-span-5 bg-white border-2 border-espresso p-5 sm:p-8 space-y-5 lg:sticky lg:top-24" data-reveal>
                 <div class="flex items-center justify-between border-b-2 border-espresso pb-3">
                     <h3 class="font-display text-lg font-bold text-espresso">Ringkasan Pesanan</h3>
                     <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-cocoa-soft border border-espresso font-bold text-espresso">Pre-Order</span>
@@ -234,23 +223,23 @@
     <!-- Asymmetric 1+2 Kesan Pelanggan (Sesuai Permintaan Mitra) -->
     <section id="ulasan" class="bg-white border-t-2 border-espresso py-12 sm:py-14">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="max-w-xl mb-8">
+            <div class="max-w-xl mb-8" data-reveal>
                 <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-espresso">Kesan Pelanggan</h2>
                 <p class="text-sm text-zinc-600 mt-1">Cerita dari pembeli {{ $onyam['nama_usaha'] }} di lingkungan kampus.</p>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                <blockquote class="lg:col-span-6 bg-cocoa-soft border-2 border-espresso p-6 sm:p-8 flex flex-col justify-between">
+                <blockquote class="onyam-lift lg:col-span-6 bg-cocoa-soft border-2 border-espresso p-6 sm:p-8 flex flex-col justify-between" data-reveal>
                     <p class="text-base sm:text-lg font-medium text-espresso leading-relaxed">
                         "Anak praktikum pasti paham, pagi udah buru-buru dan belum sempat makan. D.Onyam praktis banget buat sarapan di kampus. Next order lagi!"
                     </p>
                     <footer class="mt-6 pt-4 border-t border-cocoa-border text-xs font-bold text-cocoa">Mahasiswa FMIPA UNESA</footer>
                 </blockquote>
                 <div class="lg:col-span-6 flex flex-col gap-5">
-                    <blockquote class="bg-white border-2 border-espresso p-5 flex-1 flex flex-col justify-between">
+                    <blockquote class="onyam-lift bg-white border-2 border-espresso p-5 flex-1 flex flex-col justify-between" data-reveal data-reveal-delay="1">
                         <p class="text-sm text-zinc-700 leading-relaxed">"Jujur awalnya penasaran doang, eh ternyata enak. Rotinya lembut, isinya juga banyak. Worth it buat jadi temen ngampus."</p>
                         <footer class="mt-4 pt-3 border-t border-zinc-200 text-xs font-bold text-espresso">Pembeli Sandwich</footer>
                     </blockquote>
-                    <blockquote class="bg-white border-2 border-espresso p-5 flex-1 flex flex-col justify-between">
+                    <blockquote class="onyam-lift bg-white border-2 border-espresso p-5 flex-1 flex flex-col justify-between" data-reveal data-reveal-delay="2">
                         <p class="text-sm text-zinc-700 leading-relaxed">"Cocok banget buat sarapan sebelum praktikum! Nggak ribet, tinggal makan, rasanya enak. Sat set banget."</p>
                         <footer class="mt-4 pt-3 border-t border-zinc-200 text-xs font-bold text-espresso">Mahasiswa UNESA</footer>
                     </blockquote>
@@ -268,6 +257,15 @@
         const badgeCount = document.getElementById('badge-count');
         const liveTotal = document.getElementById('live-total');
         const liveList = document.getElementById('live-cart-list');
+        const checkoutForm = document.getElementById('po-checkout-form');
+        const submitBtn = document.getElementById('po-submit-btn');
+        let lastTotalQty = null;
+
+        function triggerPop(el) {
+            if (window.onyamPop) {
+                window.onyamPop(el);
+            }
+        }
 
         function recalc() {
             let totalQty = 0;
@@ -280,6 +278,7 @@
                 if (String(qty) !== input.value) {
                     input.value = String(qty);
                 }
+                row.classList.toggle('is-selected', qty > 0);
                 if (qty > 0) {
                     const name = row.dataset.menuName;
                     const price = parseInt(row.dataset.menuPrice, 10) || 0;
@@ -290,8 +289,19 @@
                 }
             });
 
-            if (badgeCount) badgeCount.textContent = String(totalQty);
-            if (liveTotal) liveTotal.textContent = formatRp(totalPrice);
+            if (badgeCount) {
+                badgeCount.textContent = String(totalQty);
+                badgeCount.classList.toggle('has-items', totalQty > 0);
+            }
+            if (liveTotal) {
+                liveTotal.textContent = formatRp(totalPrice);
+            }
+            if (lastTotalQty !== null && lastTotalQty !== totalQty) {
+                triggerPop(badgeCount);
+                triggerPop(liveTotal);
+            }
+            lastTotalQty = totalQty;
+
             if (liveList) {
                 liveList.innerHTML = summaryItems.length
                     ? summaryItems.join('')
@@ -308,12 +318,16 @@
             if (minus) {
                 minus.addEventListener('click', () => {
                     input.value = String(Math.max(0, (parseInt(input.value || '0', 10) || 0) - 1));
+                    triggerPop(minus);
+                    triggerPop(input);
                     recalc();
                 });
             }
             if (plus) {
                 plus.addEventListener('click', () => {
                     input.value = String(Math.min(50, (parseInt(input.value || '0', 10) || 0) + 1));
+                    triggerPop(plus);
+                    triggerPop(input);
                     recalc();
                 });
             }
@@ -325,16 +339,43 @@
         const pills = document.querySelectorAll('.cat-pill');
         pills.forEach((pill) => {
             pill.addEventListener('click', () => {
+                triggerPop(pill);
                 const selected = pill.dataset.cat;
                 pills.forEach((p) => {
                     const active = p.dataset.cat === selected;
                     p.className = active
-                        ? 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-espresso text-white whitespace-nowrap'
-                        : 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-white text-espresso hover:bg-cocoa-soft whitespace-nowrap';
+                        ? 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-espresso text-white transition-all duration-200 active:scale-[0.96] whitespace-nowrap'
+                        : 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold border-2 border-espresso bg-white text-espresso hover:bg-cocoa-soft transition-all duration-200 active:scale-[0.96] whitespace-nowrap';
                 });
+                const visibleRows = [];
                 rows.forEach((row) => {
-                    row.classList.toggle('hidden', selected !== 'all' && row.dataset.category !== selected);
+                    const hide = selected !== 'all' && row.dataset.category !== selected;
+                    row.classList.toggle('hidden', hide);
+                    row.classList.remove('is-filter-enter');
+                    if (!hide) {
+                        row.setAttribute('data-reveal', 'visible');
+                        visibleRows.push(row);
+                    }
                 });
+
+                if (visibleRows.length && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    window.gsap.killTweensOf(visibleRows);
+                    window.gsap.fromTo(
+                        visibleRows,
+                        { opacity: 0, y: 12 },
+                        { opacity: 1, y: 0, duration: 0.34, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' }
+                    );
+                } else {
+                    visibleRows.forEach((row, idx) => {
+                        void row.offsetWidth;
+                        row.style.animationDelay = `${Math.min(idx * 45, 180)}ms`;
+                        row.classList.add('is-filter-enter');
+                    });
+                }
+
+                if (window.ScrollTrigger) {
+                    window.ScrollTrigger.refresh();
+                }
             });
         });
 
@@ -350,6 +391,30 @@
                     lokasiInput.classList.add('hidden');
                     lokasiInput.value = lokasiSelect.value;
                 }
+            });
+        }
+
+        if (checkoutForm && submitBtn) {
+            checkoutForm.addEventListener('submit', () => {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Mengirim Pre-Order...';
+            });
+        }
+
+        const mascotImg = document.getElementById('mascot-hero-img');
+        if (mascotImg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            window.addEventListener('DOMContentLoaded', () => {
+                if (!window.gsap) return;
+                window.gsap.to(mascotImg, {
+                    y: -4,
+                    duration: 2.1,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                });
+            });
+            mascotImg.addEventListener('click', () => {
+                if (window.onyamPop) window.onyamPop(mascotImg);
             });
         }
 
