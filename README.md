@@ -153,6 +153,47 @@ Halaman publik untuk pembeli berjalan tanpa login melalui `PublicOrderController
 
 Aset gambar dikelola di `public/images/` (`logo-onyam.png`, `qris-onyam.png`, `placeholder-menu.png`, dan foto menu di `public/images/menu/`), dengan styling Tailwind CSS v4 (`resources/css/app.css`) dan pengujian di `tests/Feature/PublicOrderTest.php`.
 
-## Data Contoh dan Rekap (diisi Sebastian)
+## Data Contoh dan Rekap
 
-_Belum diisi._
+### Data contoh
+
+Semua data contoh dibuat lewat seeder, jadi tidak ada data pribadi atau keuangan asli milik mitra maupun pembeli. Nama pemesan dibuat Faker `id_ID`, dan nomor WhatsApp berupa nomor fiktif berawalan `0812`.
+
+```powershell
+php artisan migrate --seed          # database baru
+php artisan db:seed                 # database yang sudah termigrasi
+php artisan migrate:fresh --seed    # mulai ulang dari kosong (menghapus semua data, termasuk akun admin)
+```
+
+| Seeder | Isi |
+|---|---|
+| `MenuSeeder` | 4 menu D.ONYAM dari company profile mitra (Chicken Katsu Sandwich, Sausage Sandwich, Nasi Kepal Ayam Suwir, Nasi Bakar Ayam Suwir) beserta foto, dengan 2 kategori `Onyam Bread` dan `Onyam Rice` |
+| Akun admin demo | `admin@onyam.test` / `password`, sehingga `make:filament-user` tidak wajib untuk demo |
+| `OrderSeeder` | 28 PO samaran: 17 lunas, 8 belum bayar, dan 3 dibatalkan, dengan tanggal ambil Oktober sampai Desember 2026 (4 PO diambil hari ini). Setiap PO berisi 1 sampai 3 menu, masing-masing 1 sampai 5 porsi |
+
+Catatan:
+
+- **Demo pencarian nominal.** Dua PO yang diambil hari ini sengaja belum dibayar dengan total sama, yaitu Rp 30.000 (2 Chicken Katsu Sandwich dan 3 Sausage Sandwich). Saat admin mencari nominal 30000, semua kandidat ikut muncul (SPEC.md Bagian 3.2 poin 7).
+- **Aman diulang.** `MenuSeeder` memakai `firstOrCreate`, akun admin tidak dibuat dua kali, dan `OrderSeeder` dilewati bila tabel `orders` sudah berisi PO.
+- **Aman untuk server mitra.** Bila `APP_ENV=production`, hanya `MenuSeeder` yang dijalankan. Akun demo dan PO samaran tidak ikut dibuat.
+- **Jebakan `WithoutModelEvents`.** Event Model tidak berjalan saat seeding, jadi seeder dan factory mengisi sendiri `harga_jual`, `kode_po`, `harga_satuan`, `subtotal`, lalu memanggil `$order->hitungUlangTotal()`. `kode_po` dan `created_at` mengikuti tanggal PO dibuat, contoh `PO-20261129-002`.
+- Tanggal dihitung dari hari seeding, sehingga isi rekap "hari ini" selalu ada setiap kali seeder dijalankan ulang.
+
+Factory yang tersedia untuk test: `MenuFactory` (state `tidakTersedia()`), `OrderFactory` (state `lunas()` dan `dibatalkan()`), dan `OrderItemFactory`. Contoh:
+
+```php
+$order = Order::factory()->lunas()->create();
+OrderItem::factory()->for($order)->for(Menu::factory())->create(['qty' => 2]);
+$order->hitungUlangTotal();
+```
+
+### Rekap di dashboard admin
+
+Dashboard `/admin` menampilkan dua widget dari `app/Filament/Widgets`. Keduanya terbaca otomatis lewat `discoverWidgets` dan tidak menghitung PO yang dibatalkan.
+
+| Widget | Isi |
+|---|---|
+| `RekapPoOverview` | Kartu **PO Masuk Hari Ini** (beserta jumlah PO yang diambil hari ini dan grafik 7 hari terakhir), **PO Masuk Bulan Ini**, **Omzet Lunas** (total dan bulan ini), serta **Tagihan Belum Bayar** (nominal dan jumlah PO). Diperbarui tiap 30 detik |
+| `RekapTerjualPerMenu` | Tabel jumlah porsi terjual dan nilai pesanan per menu, diurutkan dari menu paling laris |
+
+Sebagai gambaran, data contoh yang di-seed pada 7 Desember 2026 menghasilkan Omzet Lunas Rp 1.126.500 dan Tagihan Belum Bayar Rp 313.500 dari 8 PO. Angka bisa sedikit berbeda karena tanggal PO mengikuti hari seeding.
