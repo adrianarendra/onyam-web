@@ -91,7 +91,7 @@ class ItemsRelationManager extends RelationManager
                     ->label('Foto')
                     ->state(fn (OrderItem $record): ?string => $record->menu?->gambar_url)
                     ->square()
-                    ->imageSize(44),
+                    ->imageSize(60),
                 TextColumn::make('menu.nama_menu')
                     ->label('Menu')
                     ->weight(FontWeight::Bold),
@@ -100,7 +100,8 @@ class ItemsRelationManager extends RelationManager
                     ->numeric(),
                 TextColumn::make('harga_satuan')
                     ->label('Harga satuan')
-                    ->money('IDR', locale: 'id', decimalPlaces: 0),
+                    ->money('IDR', locale: 'id', decimalPlaces: 0)
+                    ->fontFamily(FontFamily::Mono),
                 TextColumn::make('subtotal')
                     ->label('Subtotal')
                     ->money('IDR', locale: 'id', decimalPlaces: 0)

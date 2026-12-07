@@ -24,7 +24,7 @@
     <header class="sticky top-0 z-40 bg-white border-b-2 border-espresso h-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-3">
             <a href="{{ route('beranda') }}" class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                <img src="{{ asset($onyam['logo_path']) }}" alt="Logo {{ $onyam['nama_usaha'] }}" class="w-9 h-9 rounded-full object-cover border border-espresso bg-white">
+                <img src="{{ asset($onyam['logo_path']) }}" alt="Logo {{ $onyam['nama_usaha'] }}" class="w-9 h-9 rounded-full object-cover border-2 border-espresso bg-white">
                 <div class="leading-tight">
                     <span class="font-display font-bold text-base sm:text-lg tracking-tight text-espresso block">{{ $onyam['nama_usaha'] }}</span>
                 </div>

@@ -31,10 +31,11 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
             ->brandName(config('onyam.nama_usaha').' Admin')
-            ->brandLogo(asset(config('onyam.logo_path')))
-            ->brandLogoHeight('2.5rem')
+            ->brandLogo(fn (): View => view('filament.hooks.brand-logo'))
+            ->brandLogoHeight('2.25rem')
             ->favicon(asset(config('onyam.logo_path')))
             ->darkMode(false)
+            ->globalSearch(false)
             ->colors([
                 'primary' => Color::hex('#8C5230'),
                 'gray' => Color::Stone,
@@ -48,6 +49,14 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::SIDEBAR_NAV_END,
                 fn (): View => view('filament.hooks.link-publik'),
+            )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): View => view('filament.hooks.motion-head'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): View => view('filament.hooks.motion-scripts'),
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
