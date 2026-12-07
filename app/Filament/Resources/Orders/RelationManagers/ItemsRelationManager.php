@@ -84,6 +84,7 @@ class ItemsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('menu.nama_menu')
+            ->stackedOnMobile()
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('menu'))
             ->columns([
                 ImageColumn::make('foto_menu')

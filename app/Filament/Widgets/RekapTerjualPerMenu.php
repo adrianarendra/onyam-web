@@ -32,6 +32,7 @@ class RekapTerjualPerMenu extends TableWidget
             )
             ->defaultSort('terjual', 'desc')
             ->paginated(false)
+            ->stackedOnMobile()
             ->columns([
                 ImageColumn::make('gambar_url')
                     ->label('')

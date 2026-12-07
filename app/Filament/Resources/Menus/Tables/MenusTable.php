@@ -59,6 +59,7 @@ class MenusTable
                     ->sortable(),
             ])
             ->defaultSort('harga_jual')
+            ->stackedOnMobile()
             ->filters([
                 SelectFilter::make('kategori')
                     ->label('Kategori')

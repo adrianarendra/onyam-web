@@ -79,6 +79,7 @@ class OrdersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('tanggal_ambil', 'desc')
+            ->stackedOnMobile()
             ->splitSearchTerms(false)
             ->searchPlaceholder('Cari kode PO, nama, WA, atau nominal')
             ->filters([
