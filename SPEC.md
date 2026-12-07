@@ -1,6 +1,6 @@
 # SPEC.md - Kontrak Teknis Web Pre-Order D.ONYAM
 
-Versi 2.1, 2 Desember 2026
+Versi 2.2, 2 Desember 2026
 
 Dokumen ini adalah acuan bersama Kelompok 5 (VibeOps - 3 D4 TRI B) agar pengembangan dari laptop yang berbeda tetap sinkron dan tidak terjadi bentrok kode.
 Setiap AI atau anggota kelompok WAJIB membaca file ini sampai habis sebelum menulis atau mengubah kode. Isi SPEC.md hanya diubah lewat kesepakatan grup, dan setiap perubahan dicatat di Bagian 13.
@@ -8,7 +8,7 @@ Setiap AI atau anggota kelompok WAJIB membaca file ini sampai habis sebelum menu
 | Nama | GitHub | Peran |
 |---|---|---|
 | Adrian Narendra Pasha (2424600052) | `@adrianarendra` | Pengembang utama: fondasi repo, database, panel admin |
-| Fahmi Maulana Irsyad (2424600041) | | Koordinator mitra, halaman publik pembeli |
+| Fahmi Maulana Irsyad (2424600041) | `@fahmimaulanairsyad` | Koordinator mitra, halaman publik pembeli |
 | Nathanael Vai Sebastian (2424600055) | `@mozart002` | Pencatat lapangan, data contoh, widget rekap |
 
 ---
@@ -266,6 +266,12 @@ Dibuat oleh fondasi, dibaca halaman publik. Data usaha tidak ditulis langsung di
    - Kartu statistik: Total PO Hari Ini / Bulan Ini, Total Omzet Lunas, Total Tagihan Belum Bayar (jumlah PO dan nominal).
    - Rekap ringkas jumlah terjual per menu (dari `order_items` milik PO yang tidak dibatalkan).
    - Widget diletakkan di `app/Filament/Widgets` agar otomatis terbaca lewat `discoverWidgets`, tanpa mengubah `AdminPanelProvider`.
+4. **Tampilan Panel (satu brand dengan halaman publik):**
+   - Tema Filament kustom di `resources/css/filament/admin/theme.css` yang memakai token warna halaman publik (`cocoa` #8C5230, `cocoa-hover` #703F23, `cocoa-soft` #FAF3EE, `cocoa-border` #E2CBB9, `espresso` #2B1B12), font DM Sans untuk teks dan Space Grotesk untuk judul, garis tegas 2px espresso pada kartu, section, dan tabel, serta tombol dan badge `rounded-full`.
+   - Mode terang saja (dark mode dimatikan). Logo bulat D.ONYAM di sidebar, halaman login, dan favicon.
+   - Halaman login bawaan Filament yang diberi tema, ditambah tagline lewat render hook. Sidebar diberi tautan "Lihat halaman publik".
+   - Foto menu tampil di tabel dan form Menu serta di item Pesanan PO. Gambar QRIS tampil di halaman detail Pesanan PO.
+   - Widget milik Sebastian otomatis mengikuti tema karena tema berlaku untuk seluruh panel.
 
 ---
 
@@ -299,8 +305,8 @@ Setiap anggota hanya mengerjakan folder dan branch miliknya sendiri:
 
 | Anggota | Branch | Wilayah File yang Dikerjakan |
 |---|---|---|
-| **Adrian** (`@adrianarendra`) | `main` (init) lalu `feat/admin-panel` | Fondasi: `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `vite.config.js`, `.env.example`, `.gitignore`, `phpunit.xml`, `config/app.php`, `config/onyam.php`, `database/migrations/*`, `app/Models/*`, `app/Enums/*`, `tests/Feature/SkemaDasarTest.php`, `SPEC.md`, `README.md` (kerangka), berkas Laravel Boost (`boost.json`, `.mcp.json`, `.ai/guidelines/*`, berkas guideline agent hasil generate). Admin: `app/Filament/Resources/*`, `app/Providers/Filament/AdminPanelProvider.php` |
-| **Fahmi** | `feat/katalog-po` | `routes/web.php` (route publik saja), `app/Http/Controllers/PublicOrderController.php`, `app/Http/Requests/StorePublicOrderRequest.php`, `resources/views/public/*`, `resources/css/app.css`, `resources/js/app.js`, `public/images/*` |
+| **Adrian** (`@adrianarendra`) | `main` (init) lalu `feat/admin-panel` | Fondasi: `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `vite.config.js`, `.env.example`, `.gitignore`, `phpunit.xml`, `config/app.php`, `config/onyam.php`, `database/migrations/*`, `app/Models/*`, `app/Enums/*`, `tests/Feature/SkemaDasarTest.php`, `SPEC.md`, `README.md` (kerangka), berkas Laravel Boost (`boost.json`, `.mcp.json`, `.ai/guidelines/*`, berkas guideline agent hasil generate). Admin: `app/Filament/Resources/*`, `app/Providers/Filament/AdminPanelProvider.php`, `resources/css/filament/*` (tema panel), `resources/views/filament/*` (view render hook dan komponen panel) |
+| **Fahmi** (`@fahmimaulanairsyad`) | `feat/katalog-po` | `routes/web.php` (route publik saja), `app/Http/Controllers/PublicOrderController.php`, `app/Http/Requests/StorePublicOrderRequest.php`, `resources/views/public/*`, `resources/css/app.css`, `resources/js/app.js`, `public/images/*` |
 | **Sebastian** (`@mozart002`) | `feat/rekap-dan-seeder` | `database/factories/*`, `database/seeders/*`, `app/Filament/Widgets/*`, `docs/*` (catatan lapangan, analisis kebutuhan, ERD, mockup) |
 
 `README.md` dibagi per bagian: Adrian menulis kerangka dan cara instalasi, Fahmi menambah bagian Halaman Publik, Sebastian menambah bagian Data Contoh dan Rekap.
@@ -358,3 +364,4 @@ Setiap anggota hanya mengerjakan folder dan branch miliknya sendiri:
 | 1 | November 2026 | Versi awal dari tim: skema 3 tabel, route publik, panel admin, pembagian wilayah kerja |
 | 2 | 30 November 2026 | Data mitra dari company profile (5 menu, harga, kategori Onyam Bread dan Onyam Rice, kontak, tagline); versi Laravel 13, Filament v5, Laravel Boost; enum, config usaha, aturan gambar; aturan bisnis (nominal kembar, PO tidak dihapus, jebakan seeder); kepemilikan file fondasi, Form Request, docs; aturan AI agent; aset mitra; daftar di luar lingkup dan hal yang menunggu konfirmasi |
 | 2.1 | 2 Desember 2026 | Temuan Fahmi: menu hanya 4 (Onyam Bread dan Onyam Rice adalah kategori), nomor WhatsApp admin `6287714013351`, `hari_po` Fleksibel, `batas_jam_antar` 10:00, `titik_ambil` Gedung Kimia UNESA |
+| 2.2 | 2 Desember 2026 | Tampilan panel admin satu brand dengan halaman publik (Bagian 6.B poin 4), kepemilikan `resources/css/filament/*` dan `resources/views/filament/*` untuk Adrian |
