@@ -141,6 +141,64 @@ img.fi-logo {
     color: #ffffff;
 }
 
+/*
+| Tab (halaman List dan komponen Tabs di form): kontainer bergaris, tab aktif cocoa.
+| Penanda tab aktif dari Filament adalah kelas fi-active pada .fi-tabs-item.
+*/
+.fi-tabs:not(.fi-contained) {
+    background-color: #ffffff;
+    border: var(--onyam-garis);
+    border-radius: var(--onyam-sudut);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-tabs.fi-contained {
+    border-bottom-color: var(--color-cocoa-border);
+}
+
+.fi-tabs-item {
+    border: 2px solid transparent;
+    background-color: transparent;
+}
+
+.fi-tabs-item .fi-tabs-item-label {
+    color: var(--color-espresso);
+}
+
+.fi-tabs-item > .fi-icon {
+    color: var(--color-cocoa);
+}
+
+.fi-tabs-item:not(.fi-active):hover,
+.fi-tabs-item:not(.fi-active):focus-visible {
+    background-color: var(--color-cocoa-soft);
+    border-color: var(--color-cocoa-border);
+}
+
+.fi-tabs-item:not(.fi-active):hover .fi-tabs-item-label,
+.fi-tabs-item:not(.fi-active):focus-visible .fi-tabs-item-label {
+    color: var(--color-espresso);
+}
+
+.fi-tabs-item.fi-active,
+.fi-tabs-item.fi-active:hover,
+.fi-tabs-item.fi-active:focus-visible {
+    background-color: var(--color-cocoa);
+    border-color: var(--color-espresso);
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active > .fi-icon {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+/* Badge di tab aktif berlatar putih agar tetap terbaca di atas cocoa. Warna teksnya tetap dari badgeColor. */
+.fi-tabs-item.fi-active .fi-badge {
+    background-color: #ffffff;
+}
+
 /* 4) Tabel: header cocoa-soft, baris hover cocoa-soft. */
 .fi-ta-table > thead,
 .fi-ta-header-cell {
