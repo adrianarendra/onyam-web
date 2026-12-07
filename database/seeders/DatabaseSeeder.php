@@ -15,11 +15,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(MenuSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Akun demo dan PO samaran tidak boleh masuk ke server yang dipakai mitra.
+        if (app()->isProduction()) {
+            return;
+        }
+
+        User::firstOrCreate(
+            ['email' => 'admin@onyam.test'],
+            ['name' => 'Admin D.ONYAM', 'password' => 'password'],
+        );
+
+        $this->call(OrderSeeder::class);
     }
 }
