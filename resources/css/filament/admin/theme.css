@@ -94,10 +94,17 @@
 
 .fi-topbar {
     min-height: 4rem;
+    padding-inline: 1rem;
     background-color: #ffffff;
     box-shadow: none;
     border-bottom: var(--onyam-garis);
     position: relative;
+}
+
+@media (min-width: 640px) {
+    .fi-topbar {
+        padding-inline: 1.5rem;
+    }
 }
 
 #admin-scroll-progress {
@@ -131,6 +138,25 @@ img.fi-logo {
 @media (min-width: 1024px) {
     .fi-sidebar:not(.fi-sidebar-open) .onyam-brand-text {
         display: none;
+    }
+
+    .fi-topbar-start {
+        margin-inline-end: 1rem;
+    }
+
+    .fi-topbar-start > a:has(.fi-logo),
+    .fi-topbar-start > .fi-logo {
+        order: -1;
+        margin-inline-start: 0;
+    }
+
+    .fi-topbar-start .fi-logo {
+        margin-inline-start: 0;
+    }
+
+    .fi-topbar-collapse-sidebar-btn-ctn {
+        order: 1;
+        margin-inline-start: 0.75rem;
     }
 }
 
@@ -338,6 +364,32 @@ img.fi-logo {
     background-color: var(--color-cocoa-soft);
 }
 
+/* Toolbar pencarian tabel: penuh dari kiri sampai ikon filter agar placeholder selalu lega. */
+.fi-ta-header-toolbar > :nth-child(1):empty {
+    display: none;
+}
+
+.fi-ta-header-toolbar > :nth-child(2) {
+    flex: 1 1 0%;
+    margin-inline-start: 0;
+    min-width: 0;
+    width: 100%;
+}
+
+.fi-ta-header-toolbar .fi-ta-search-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+}
+
+.fi-ta-header-toolbar .fi-ta-search-field .fi-input-wrp {
+    width: 100%;
+    border: var(--onyam-garis);
+    border-radius: var(--onyam-sudut);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
 /* 5) Halaman login: latar cocoa-soft dan kartu putih bergaris. */
 .fi-simple-layout {
     background-color: var(--color-cocoa-soft);
@@ -487,18 +539,6 @@ img.fi-logo {
         flex-wrap: wrap;
         gap: 0.5rem;
         padding: 0.75rem;
-    }
-
-    .fi-ta-header-toolbar .fi-ta-search-field {
-        width: 100%;
-        flex: 1 1 100%;
-    }
-
-    .fi-ta-header-toolbar .fi-input-wrp {
-        border: var(--onyam-garis);
-        border-radius: var(--onyam-sudut);
-        box-shadow: none;
-        --tw-ring-shadow: 0 0 #0000;
     }
 
     .fi-ta-table-stacked-on-mobile > tbody > tr {
