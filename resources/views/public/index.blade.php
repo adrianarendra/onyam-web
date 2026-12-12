@@ -230,18 +230,18 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 <blockquote class="onyam-lift lg:col-span-6 bg-cocoa-soft border-2 border-espresso p-6 sm:p-8 flex flex-col justify-between" data-reveal>
                     <p class="text-base sm:text-lg font-medium text-espresso leading-relaxed">
-                        "Anak praktikum pasti paham, pagi udah buru-buru dan belum sempat makan. D.Onyam praktis banget buat sarapan di kampus. Next order lagi!"
+                        "Enak bangeuut, cocok untuk pengisi energi setelah praktikum, beli o gaes!"
                     </p>
-                    <footer class="mt-6 pt-4 border-t border-cocoa-border text-xs font-bold text-cocoa">Mahasiswa FMIPA UNESA</footer>
+                    <footer class="mt-6 pt-4 border-t border-cocoa-border text-xs font-bold text-cocoa">Reva · Pembeli Onyam Bread</footer>
                 </blockquote>
                 <div class="lg:col-span-6 flex flex-col gap-5">
                     <blockquote class="onyam-lift bg-white border-2 border-espresso p-5 flex-1 flex flex-col justify-between" data-reveal data-reveal-delay="1">
-                        <p class="text-sm text-zinc-700 leading-relaxed">"Jujur awalnya penasaran doang, eh ternyata enak. Rotinya lembut, isinya juga banyak. Worth it buat jadi temen ngampus."</p>
-                        <footer class="mt-4 pt-3 border-t border-zinc-200 text-xs font-bold text-espresso">Pembeli Sandwich</footer>
+                        <p class="text-sm text-zinc-700 leading-relaxed">"Wenaakkk banget! Ibarat orang, nasi bakar inilah yang aku gadang-gadang sebagai my type."</p>
+                        <footer class="mt-4 pt-3 border-t border-zinc-200 text-xs font-bold text-espresso">Alfi · Pembeli Nasi Bakar</footer>
                     </blockquote>
                     <blockquote class="onyam-lift bg-white border-2 border-espresso p-5 flex-1 flex flex-col justify-between" data-reveal data-reveal-delay="2">
-                        <p class="text-sm text-zinc-700 leading-relaxed">"Cocok banget buat sarapan sebelum praktikum! Nggak ribet, tinggal makan, rasanya enak. Sat set banget."</p>
-                        <footer class="mt-4 pt-3 border-t border-zinc-200 text-xs font-bold text-espresso">Mahasiswa UNESA</footer>
+                        <p class="text-sm text-zinc-700 leading-relaxed">"Sumpah baru sempat makan, enak pol, worth it banget!"</p>
+                        <footer class="mt-4 pt-3 border-t border-zinc-200 text-xs font-bold text-espresso">Firda · Pembeli Onyam Bread</footer>
                     </blockquote>
                 </div>
             </div>

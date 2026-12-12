@@ -9,6 +9,8 @@ use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\User;
+use Filament\Facades\Filament;
+use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
@@ -125,4 +127,11 @@ test('peringatan pembatalan tidak muncul untuk PO yang belum bayar', function ()
         ->mountTableAction('ubahStatusPesanan', $this->po['belumBayarAktif'])
         ->setTableActionData(['status_pesanan' => StatusPesanan::Dibatalkan->value])
         ->assertMountedActionModalDontSee(UbahStatusPesananAction::PERINGATAN_BATAL_LUNAS);
+});
+
+test('user admin mengimplementasikan FilamentUser dan boleh mengakses panel admin', function () {
+    $user = User::where('email', 'admin@onyam.test')->firstOrFail();
+
+    expect($user)->toBeInstanceOf(FilamentUser::class)
+        ->and($user->canAccessPanel(Filament::getPanel('admin')))->toBeTrue();
 });

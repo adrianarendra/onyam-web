@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Menu;
+use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -32,11 +33,12 @@ class RekapTerjualPerMenu extends TableWidget
             )
             ->defaultSort('terjual', 'desc')
             ->paginated(false)
+            ->stackedOnMobile()
             ->columns([
                 ImageColumn::make('gambar_url')
                     ->label('')
                     ->circular()
-                    ->imageSize(40),
+                    ->imageSize(56),
                 TextColumn::make('nama_menu')
                     ->label('Menu')
                     ->weight('bold'),
@@ -45,15 +47,18 @@ class RekapTerjualPerMenu extends TableWidget
                     ->badge(),
                 TextColumn::make('harga_jual')
                     ->label('Harga Jual')
+                    ->fontFamily(FontFamily::Mono)
                     ->formatStateUsing(fn (int $state): string => RekapPoOverview::rupiah($state)),
                 TextColumn::make('terjual')
                     ->label('Terjual')
                     ->default(0)
                     ->suffix(' porsi')
+                    ->fontFamily(FontFamily::Mono)
                     ->sortable(),
                 TextColumn::make('nilai_pesanan')
                     ->label('Nilai Pesanan')
                     ->default(0)
+                    ->fontFamily(FontFamily::Mono)
                     ->formatStateUsing(fn ($state): string => RekapPoOverview::rupiah((int) $state))
                     ->sortable(),
             ]);

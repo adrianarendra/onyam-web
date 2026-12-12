@@ -19,7 +19,7 @@ class RekapPoOverview extends StatsOverviewWidget
 
     protected ?string $pollingInterval = '30s';
 
-    protected int|array|null $columns = 4;
+    protected int|array|null $columns = ['default' => 2, 'lg' => 4];
 
     /**
      * @return array<Stat>

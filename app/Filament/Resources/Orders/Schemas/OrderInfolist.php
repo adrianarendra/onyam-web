@@ -4,10 +4,7 @@ namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Models\Order;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Schemas\Components\Group;
-use Filament\Schemas\Components\Image;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontFamily;
 use Filament\Support\Enums\FontWeight;
@@ -53,42 +50,29 @@ class OrderInfolist
                             ->columnSpanFull(),
                     ])
                     ->columnSpan(1),
-                Group::make([
-                    Section::make('Pembayaran')
-                        ->columns(['sm' => 2])
-                        ->schema([
-                            TextEntry::make('total_harga')
-                                ->label('Total bayar')
-                                ->money('IDR', locale: 'id', decimalPlaces: 0)
-                                ->fontFamily(FontFamily::Mono)
-                                ->weight(FontWeight::Bold)
-                                ->size(TextSize::Large)
-                                ->columnSpanFull(),
-                            TextEntry::make('metode_pembayaran')
-                                ->label('Metode pembayaran')
-                                ->badge(),
-                            TextEntry::make('status_pembayaran')
-                                ->label('Status pembayaran')
-                                ->badge(),
-                            TextEntry::make('status_pesanan')
-                                ->label('Status pesanan')
-                                ->badge(),
-                            TextEntry::make('created_at')
-                                ->label('Dicatat pada')
-                                ->dateTime('d/m/Y H:i'),
-                        ]),
-                    Section::make('QRIS')
-                        ->schema([
-                            Image::make(
-                                url: asset(config('onyam.qris_path')),
-                                alt: 'QRIS '.config('onyam.nama_usaha'),
-                            )
-                                ->imageHeight('14rem')
-                                ->alignCenter(),
-                            Text::make('Cocokkan nominal mutasi dengan total di atas.')
-                                ->color('neutral'),
-                        ]),
-                ])
+                Section::make('Pembayaran')
+                    ->columns(['sm' => 2])
+                    ->schema([
+                        TextEntry::make('total_harga')
+                            ->label('Total bayar')
+                            ->money('IDR', locale: 'id', decimalPlaces: 0)
+                            ->fontFamily(FontFamily::Mono)
+                            ->weight(FontWeight::Bold)
+                            ->size(TextSize::Large)
+                            ->columnSpanFull(),
+                        TextEntry::make('metode_pembayaran')
+                            ->label('Metode pembayaran')
+                            ->badge(),
+                        TextEntry::make('status_pembayaran')
+                            ->label('Status pembayaran')
+                            ->badge(),
+                        TextEntry::make('status_pesanan')
+                            ->label('Status pesanan')
+                            ->badge(),
+                        TextEntry::make('created_at')
+                            ->label('Dicatat pada')
+                            ->dateTime('d/m/Y H:i'),
+                    ])
                     ->columnSpan(1),
             ]);
     }

@@ -42,13 +42,13 @@ npm install
 npm run dev
 ```
 
-Di terminal lain, buat akun admin (perintah ini interaktif):
+Di environment lokal, `php artisan migrate --seed` otomatis membuat akun admin demo `admin@onyam.test` / `password`.
+
+Jika ingin menambah akun admin lain (atau saat pertama kali deploy di server production karena akun demo seeder dilewati), jalankan perintah interaktif berikut:
 
 ```powershell
 php artisan make:filament-user
 ```
-
-Untuk demo, pakai `admin@onyam.test` / `password`.
 
 Catatan:
 

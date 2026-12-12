@@ -31,16 +31,16 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
             ->brandName(config('onyam.nama_usaha').' Admin')
-            ->brandLogo(asset(config('onyam.logo_path')))
-            ->brandLogoHeight('2.5rem')
+            ->brandLogo(fn (): View => view('filament.hooks.brand-logo'))
+            ->brandLogoHeight('2.25rem')
             ->favicon(asset(config('onyam.logo_path')))
             ->darkMode(false)
+            ->globalSearch(false)
             ->colors([
                 'primary' => Color::hex('#8C5230'),
                 'gray' => Color::Stone,
             ])
             ->font('DM Sans', provider: GoogleFontProvider::class)
-            ->sidebarCollapsibleOnDesktop()
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
                 fn (): View => view('filament.hooks.login-tagline'),

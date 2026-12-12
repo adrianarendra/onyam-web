@@ -25,7 +25,7 @@ class MenusTable
                 ImageColumn::make('gambar_url')
                     ->label('Foto')
                     ->square()
-                    ->imageSize(56),
+                    ->imageSize(76),
                 TextColumn::make('nama_menu')
                     ->label('Nama menu')
                     ->searchable()
@@ -39,10 +39,12 @@ class MenusTable
                 TextColumn::make('harga_dasar')
                     ->label('Harga dasar')
                     ->money('IDR', locale: 'id', decimalPlaces: 0)
+                    ->fontFamily(FontFamily::Mono)
                     ->sortable(),
                 TextColumn::make('kode_pembeda')
                     ->label('Kode pembeda')
                     ->numeric(locale: 'id')
+                    ->fontFamily(FontFamily::Mono)
                     ->sortable(),
                 TextColumn::make('harga_jual')
                     ->label('Harga jual')
@@ -59,6 +61,7 @@ class MenusTable
                     ->sortable(),
             ])
             ->defaultSort('harga_jual')
+            ->stackedOnMobile()
             ->filters([
                 SelectFilter::make('kategori')
                     ->label('Kategori')
