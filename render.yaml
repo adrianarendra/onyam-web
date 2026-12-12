@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: onyam-web
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: D.ONYAM
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: id
+      - key: APP_FALLBACK_LOCALE
+        value: en
+      - key: APP_FAKER_LOCALE
+        value: id_ID
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      - key: APP_URL
+        sync: false
+      - key: APP_KEY
+        sync: false
+      - key: ONYAM_WA_ADMIN
+        value: "6287714013351"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: ONYAM_ADMIN_NAME
+        value: Admin D.ONYAM
+      - key: ONYAM_ADMIN_EMAIL
+        sync: false
+      - key: ONYAM_ADMIN_PASSWORD
+        sync: false
