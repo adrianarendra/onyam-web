@@ -107,18 +107,6 @@
     }
 }
 
-#admin-scroll-progress {
-    position: absolute;
-    inset-inline: 0;
-    bottom: -2px;
-    height: 3px;
-    background-color: var(--color-cocoa);
-    transform-origin: left center;
-    transform: scaleX(0);
-    pointer-events: none;
-    z-index: 30;
-}
-
 /* Lockup logo + D.ONYAM Admin konsisten antara header publik, sidebar, dan login. */
 div.fi-logo {
     height: auto !important;

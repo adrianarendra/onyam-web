@@ -49,14 +49,6 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::SIDEBAR_NAV_END,
                 fn (): View => view('filament.hooks.link-publik'),
             )
-            ->renderHook(
-                PanelsRenderHook::HEAD_END,
-                fn (): View => view('filament.hooks.motion-head'),
-            )
-            ->renderHook(
-                PanelsRenderHook::BODY_END,
-                fn (): View => view('filament.hooks.motion-scripts'),
-            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
